@@ -2,6 +2,34 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Fechas en hora de Chile.
 
+## [0.5.0] — 2026-11-30 · Mundo 2 "El Bosque" (adelanto de la Fase 4)
+
+### Agregado
+- **Mundo 2 "El Bosque"** (`/mundo/w2`): 10 niveles de bucles por senderos entre árboles — caminos largos,
+  filas de manzanas, escaleras, vueltas a un cuadrado, un repetir dentro de otro, un nivel "arregla el
+  número" y un desafío de 16 manzanas con 5 fichas.
+- Ficha **repetir ×N** (morada): se toca el número para cambiarlo de 2 a 5 (con puntitos para contar);
+  las fichas van adentro tocando (el bloque destacado las recibe, ✓ para salir) o arrastrando; se puede
+  anidar un repetir dentro de otro. Durante la ejecución muestra la vuelta actual ("2/4").
+- Botón para pasar de La Pradera a El Bosque en el mapa, y para volver.
+- La mano del tutorial apunta a la ficha nueva de cada mundo.
+- Tamaño de casilla adaptado a cuadrículas grandes (7×7, 6×8).
+- Tests: árbol de fichas (insertar, mover, anidar, contar), contenido del Bosque (repetir es necesario para
+  3 estrellas: verificado con búsqueda exhaustiva), y e2e: los 10 niveles resueltos tocando, arrastrar
+  dentro del bloque, número de vueltas y contador en ejecución.
+
+## [0.4.1] — 2026-11-30 · Correcciones del Módulo 0
+
+### Corregido
+- Estación 7 "La Receta": una receta con pasos de más se rechaza al guardarla (antes igual plantaba árboles y
+  fallaba al final); el botón mágico se usa una vez por hoyo y "¡Listo!" aparece al llenar todos.
+- Gran final y El Cofre "contador": los toques a "+1" ya no se borran cuando empieza la animación; el botón
+  se activa cuando Cubi empieza a recoger.
+- El Cofre: una gema guardada en la caja equivocada se puede volver a sacar.
+
+### Agregado
+- e2e que completa las 9 estaciones tocando, y pruebas de errores naturales (receta, contador, cofre).
+
 ## [0.4.0] — 2026-11-30 · Fase 2B
 
 ### Agregado

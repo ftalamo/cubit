@@ -59,18 +59,8 @@ export function LabelBoxes({ activity, hint, onSubmit }: ActivityProps<"label-bo
         {boxes.map((b) => {
           const inside = gems.filter((g) => placement[g.id] === b.id);
           return (
-            <button
+            <div
               key={b.id}
-              type="button"
-              data-testid={`box-${b.id}`}
-              aria-label={strings.activity.box(COLOR_NAMES[b.color])}
-              onClick={() => {
-                speak(strings.activity.box(COLOR_NAMES[b.color]));
-                if (!selected) return;
-                playSfx("pop");
-                setPlacement((p) => ({ ...p, [selected]: b.id }));
-                setSelected(undefined);
-              }}
               className={`flex min-w-52 flex-col items-center gap-2 rounded-3xl border-4 bg-white/60 p-3 ${
                 hintBox === b.id || (hint && asking && askBox === b.id)
                   ? "border-glow ring-8 ring-glow"
@@ -79,13 +69,45 @@ export function LabelBoxes({ activity, hint, onSubmit }: ActivityProps<"label-bo
                     : "border-ink/30"
               }`}
             >
-              <ChestIcon color={b.color} size={104} />
+              <button
+                type="button"
+                data-testid={`box-${b.id}`}
+                aria-label={strings.activity.box(COLOR_NAMES[b.color])}
+                onClick={() => {
+                  speak(strings.activity.box(COLOR_NAMES[b.color]));
+                  if (!selected) return;
+                  playSfx("pop");
+                  setPlacement((p) => ({ ...p, [selected]: b.id }));
+                  setSelected(undefined);
+                  setCount(undefined);
+                }}
+              >
+                <ChestIcon color={b.color} size={104} />
+              </button>
               <span className="flex min-h-10 flex-wrap justify-center gap-1">
                 {inside.map((g) => (
-                  <GemIcon key={g.id} color={g.color} size={32} />
+                  // Tap a stored gem to take it back out (fix a mistake).
+                  <button
+                    key={g.id}
+                    type="button"
+                    data-testid={`stored-${g.id}`}
+                    aria-label={strings.activity.gem(COLOR_NAMES[g.color])}
+                    onClick={() => {
+                      playSfx("tap");
+                      setPlacement((p) => {
+                        const next = { ...p };
+                        delete next[g.id];
+                        return next;
+                      });
+                      setCount(undefined);
+                    }}
+                    className="flex size-12 items-center justify-center rounded-xl"
+                  >
+                    <GemIcon color={g.color} size={36} />
+                  </button>
                 ))}
               </span>
-            </button>
+            </div>
           );
         })}
       </div>

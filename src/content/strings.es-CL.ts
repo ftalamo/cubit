@@ -95,11 +95,7 @@ export const strings = {
   },
   world: {
     title: (name: string) => name,
-    intro: n(
-      "world.w1.intro",
-      "La Pradera",
-      "¡Bienvenido a La Pradera! Aquí me vas a dar órdenes con fichas. ¿Te acuerdas? Primero esto, después esto otro.",
-    ),
+    nextWorld: (name: string) => n(`world.next.${name}`, name, `¡Vamos a ${name}!`),
     level: (order: number, challenge: boolean) =>
       n(
         `world.level.${order}`,
@@ -129,6 +125,17 @@ export const strings = {
       "Primero pon fichas en mi programa.",
     ),
     full: n("game.full", "¡No caben más fichas!"),
+    repeatTimes: (times: number) =>
+      n(
+        `game.repeat.${times}`,
+        `Repetir ${times} veces`,
+        `Repetir ${["", "", "dos", "tres", "cuatro", "cinco"][times] ?? times} veces`,
+      ),
+    closeRepeat: n(
+      "game.closeRepeat",
+      "Listo el repetir",
+      "Listo. Las próximas fichas van afuera del repetir.",
+    ),
     next: n("game.next", "Siguiente nivel", "¡Vamos al siguiente nivel!"),
     replay: n("game.replay", "Jugar otra vez", "¡Otra vez!"),
     stars: (count: number) =>
@@ -208,7 +215,6 @@ export const narratables: readonly Narratable[] = [
   strings.activity.pickReplacement,
   strings.book.title,
   strings.book.locked,
-  strings.world.intro,
   strings.world.backToMap,
   strings.game.run,
   strings.game.step,
@@ -222,6 +228,7 @@ export const narratables: readonly Narratable[] = [
   strings.game.speedFast,
   strings.game.emptyProgram,
   strings.game.full,
+  strings.game.closeRepeat,
   strings.game.next,
   strings.game.replay,
   strings.game.tryFewer,

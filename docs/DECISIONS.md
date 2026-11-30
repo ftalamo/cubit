@@ -138,3 +138,17 @@ siguientes necesitan animaciones más complejas.
 - Editar el programa después de ejecutar devuelve el mundo a su estado inicial.
 - Resultados por nivel en un store local (`cubocodigo:levels`) hasta la Fase 3.
 **Motivo:** las opciones más simples que respetan "el niño nunca pierde" y no adelantan la Fase 3.
+
+## 2026-11-30 · Mundo 2 adelantado
+
+**Decisión:** el dueño pidió más contenido y eligió el Mundo 2 "El Bosque" (bucles) antes que la Fase 3.
+Se implementa la parte de bucles de la Fase 4; el Mundo 3, los minijuegos y el modo creativo siguen pendientes.
+
+## 2026-11-30 · Cómo se arma un "repetir" en modo Íconos
+
+**Decisión:** el bloque repetir es un contenedor. Al tocar una ficha, esta entra al contenedor destacado
+(el programa principal o el último repetir agregado); ✓ cierra el bloque y vuelve al contenedor de afuera.
+También se puede arrastrar a cualquier bloque. El número se cambia tocándolo (2→3→4→5→2). Anidamiento
+máximo: un repetir dentro de otro.
+**Motivo:** tocar sigue siendo la vía principal para un niño de 5–6 años; el bloque destacado deja claro
+"dónde va lo que toco".

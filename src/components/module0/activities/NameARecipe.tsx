@@ -70,6 +70,14 @@ export function NameARecipe({ activity, hint, onSubmit }: ActivityProps<"name-a-
             testId="save-recipe"
             pulse={hint && prefixOk && recipe.length === answer.steps.length}
             onClick={() => {
+              // A wrong recipe is rejected right away: it must not "work" in the next step.
+              const correct =
+                recipe.length === answer.steps.length &&
+                recipe.every((id, i) => id === answer.steps[i]);
+              if (!correct) {
+                onSubmit({ steps: recipe, uses: 0 });
+                return;
+              }
               playSfx("magic");
               setSaved(true);
               window.setTimeout(() => speak(strings.activity.recipeSpots), 800);
@@ -101,12 +109,14 @@ export function NameARecipe({ activity, hint, onSubmit }: ActivityProps<"name-a-
         type="button"
         data-testid="magic-button"
         aria-label={strings.activity.useRecipe.text}
+        // One press per spot: no extra presses that would silently spoil the answer.
+        disabled={uses >= spots}
         onClick={() => {
           playSfx("magic");
           speak(strings.activity.useRecipe);
           setUses((u) => u + 1);
         }}
-        className={`flex min-h-24 items-center gap-3 rounded-3xl border-4 border-ink/80 bg-cmd-repeat px-6 text-white shadow-[0_6px_0_0_rgba(19,41,61,0.35)] active:translate-y-1 ${
+        className={`flex min-h-24 items-center gap-3 rounded-3xl border-4 border-ink/80 bg-cmd-repeat px-6 text-white shadow-[0_6px_0_0_rgba(19,41,61,0.35)] active:translate-y-1 disabled:opacity-50 ${
           hint && uses < answer.uses ? "animate-pulse ring-8 ring-glow" : ""
         }`}
       >
@@ -115,7 +125,7 @@ export function NameARecipe({ activity, hint, onSubmit }: ActivityProps<"name-a-
           <Picture key={id} id={byId.get(id)?.pic ?? id} size={40} />
         ))}
       </button>
-      {uses > 0 ? (
+      {uses === spots ? (
         <ConfirmButton
           onClick={() => onSubmit({ steps: recipe, uses })}
           pulse={hint && uses === answer.uses}

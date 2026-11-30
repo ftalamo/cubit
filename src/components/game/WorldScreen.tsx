@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { TopBar } from "@/components/ui/TopBar";
 import { strings } from "@/content/strings.es-CL";
-import { findWorld } from "@/content/worlds";
+import { findWorld, nextWorld, previousWorld } from "@/content/worlds";
 import { playSfx } from "@/lib/audio/sfx";
 import { speak } from "@/lib/audio/speak";
 import { useHydrated } from "@/lib/store/useHydrated";
@@ -35,17 +35,25 @@ export function WorldScreen({ worldId }: { worldId: string }) {
   const hydrated = useHydrated();
   const best = useLevelStore((s) => s.best);
   const next = world.levels.find((l) => !best[l.id]);
+  const after = nextWorld(world.id);
+  const before = previousWorld(world.id);
+  const allDone = hydrated && world.levels.every((l) => best[l.id]);
 
   useEffect(() => {
-    speak(strings.world.intro);
-  }, []);
+    const current = findWorld(worldId);
+    if (current) speak(current.intro);
+  }, [worldId]);
 
   return (
     <main className="relative flex min-h-dvh flex-col overflow-hidden bg-gradient-to-b from-sky-top to-[#bff0c0]">
       <TopBar
-        back={{ href: "/isla", label: "island" }}
+        back={
+          before
+            ? { href: `/mundo/${before.id}`, label: "map" }
+            : { href: "/isla", label: "island" }
+        }
         title={world.name}
-        onListen={() => speak(strings.world.intro)}
+        onListen={() => speak(world.intro)}
       />
       <div className="relative flex-1">
         <svg
@@ -117,12 +125,30 @@ export function WorldScreen({ worldId }: { worldId: string }) {
           <button
             type="button"
             aria-label={strings.home.cubiLabel}
-            onClick={() => speak(strings.world.intro)}
+            onClick={() => speak(world.intro)}
           >
             <CubiSprite size={96} />
           </button>
         </div>
       </div>
+      {after ? (
+        <button
+          type="button"
+          data-testid="next-world"
+          aria-label={strings.world.nextWorld(after.name).text}
+          onClick={() => {
+            playSfx("magic");
+            speak(strings.world.nextWorld(after.name));
+            window.setTimeout(() => router.push(`/mundo/${after.id}`), 600);
+          }}
+          className={`absolute right-4 bottom-20 flex min-h-16 items-center gap-2 rounded-2xl border-4 border-ink/80 px-4 text-xl font-black shadow-[0_6px_0_0_rgba(19,41,61,0.35)] ${
+            allDone ? "animate-pulse bg-glow text-ink ring-8 ring-glow/60" : "bg-paper text-ink"
+          }`}
+        >
+          {after.name}
+          <PixelIcon name="play" size={28} />
+        </button>
+      ) : null}
       <GroundStrip className="h-16 shrink-0" />
     </main>
   );

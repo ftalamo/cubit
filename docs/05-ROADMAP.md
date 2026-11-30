@@ -118,7 +118,11 @@ trivial para un niño.
 
 ---
 
-## [ ] Fase 4 — Mundos 2 y 3 (bucles y depuración)
+## [~] Fase 4 — Mundos 2 y 3 (bucles y depuración)
+
+> 2026-11-30: **Mundo 2 "El Bosque" listo** (adelantado a pedido del dueño): ficha "repetir ×N" anidable
+> (2 niveles), 10 niveles con desafío y un nivel "arregla el número". Pendiente: Mundo 3 (picar/poner),
+> minijuegos *Patrones* y *¿Qué falló?*, y modo creativo v1.
 
 Tareas: ficha "repetir ×N" anidable en modo Íconos, comandos picar/poner, niveles de los mundos 2 y 3,
 minijuegos *Patrones* y *¿Qué falló?*, modo creativo v1 (construir a mano + programa con comandos desbloqueados).

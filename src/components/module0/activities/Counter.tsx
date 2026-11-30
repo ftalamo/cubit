@@ -19,11 +19,14 @@ export function Counter({ activity, hint, onSubmit }: ActivityProps<"counter">) 
   const [current, setCurrent] = useState(-1);
   const [finished, setFinished] = useState(false);
   const [count, setCount] = useState(0);
+  const [started, setStarted] = useState(false);
   const timers = useRef<number[]>([]);
 
-  const play = () => {
+  /** Plays the sequence. Only "watch again" resets the counter: taps are never lost. */
+  const play = (resetCount: boolean) => {
     timers.current.forEach(window.clearTimeout);
-    setCount(0);
+    if (resetCount) setCount(0);
+    setStarted(true);
     setFinished(false);
     timers.current = events.map((_, i) =>
       window.setTimeout(() => {
@@ -40,7 +43,7 @@ export function Counter({ activity, hint, onSubmit }: ActivityProps<"counter">) 
   };
 
   useEffect(() => {
-    const id = window.setTimeout(play, 2800);
+    const id = window.setTimeout(() => play(false), 1500);
     const pending = timers.current;
     return () => {
       window.clearTimeout(id);
@@ -55,7 +58,12 @@ export function Counter({ activity, hint, onSubmit }: ActivityProps<"counter">) 
     <div className="flex w-full flex-col items-center gap-6">
       <div className="flex items-end gap-6">
         <CubiActor expression={showing ? "happy" : "thinking"} size={120} />
-        <div className="flex size-36 items-center justify-center rounded-3xl bg-white/60">
+        <div
+          className="flex size-36 items-center justify-center rounded-3xl bg-white/60"
+          data-testid="counter-event"
+          data-index={current}
+          data-pic={showing ?? ""}
+        >
           {showing ? (
             <span key={current} className="animate-pop-in">
               <Picture id={showing} size={100} />
@@ -68,12 +76,14 @@ export function Counter({ activity, hint, onSubmit }: ActivityProps<"counter">) 
           type="button"
           data-testid="plus-one"
           aria-label={strings.activity.plusOne.text}
+          // Counting starts when Cubi starts picking things up.
+          disabled={!started}
           onClick={() => {
             playSfx("pop");
             speak(strings.activity.number(count + 1));
             setCount((c) => c + 1);
           }}
-          className={`flex size-28 items-center justify-center rounded-full border-4 border-ink/80 bg-cmd-move text-white shadow-[0_6px_0_0_rgba(19,41,61,0.35)] active:translate-y-1 ${
+          className={`flex size-28 items-center justify-center rounded-full border-4 border-ink/80 bg-cmd-move text-white shadow-[0_6px_0_0_rgba(19,41,61,0.35)] active:translate-y-1 disabled:opacity-40 ${
             hint && showing === counted ? "animate-pulse ring-8 ring-glow" : ""
           }`}
         >
@@ -88,7 +98,12 @@ export function Counter({ activity, hint, onSubmit }: ActivityProps<"counter">) 
       </div>
       <div className="flex gap-4">
         {finished ? (
-          <IconButton icon="replay" label={strings.activity.replay} showText onClick={play} />
+          <IconButton
+            icon="replay"
+            label={strings.activity.replay}
+            showText
+            onClick={() => play(true)}
+          />
         ) : null}
         {finished ? <ConfirmButton onClick={() => onSubmit(count)} /> : null}
       </div>

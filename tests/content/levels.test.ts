@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pradera } from "@/content/worlds/w1-pradera";
+import { bosque } from "@/content/worlds/w2-bosque";
 import { allLevels, findLevel, worlds } from "@/content/worlds";
 import { commands, isAvailableCommand } from "@/content/commands";
 import { countBlocks, playLevel } from "@/core/goals";
@@ -114,8 +115,49 @@ describe("World 1 — La Pradera", () => {
     }
     for (const command of Object.values(commands)) {
       expect(command.narration.text.length).toBeGreaterThan(0);
-      expect(command.java.es).toMatch(/^cubi\.\w+\(\);$/);
-      expect(command.java.en).toMatch(/^cubi\.\w+\(\);$/);
+      const pattern =
+        command.id === "repeat" ? /^for \(int i = 0; i < N; i\+\+\)/ : /^cubi\.\w+\(\);$/;
+      expect(command.java.es).toMatch(pattern);
+      expect(command.java.en).toMatch(pattern);
+    }
+  });
+});
+
+describe("World 2 — El Bosque", () => {
+  it("has 10 levels about loops, ending with a challenge", () => {
+    expect(bosque).toHaveLength(10);
+    expect(bosque.map((l) => l.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(bosque.at(-1)?.isChallenge).toBe(true);
+    expect(bosque.every((l) => l.toolbox.includes("repeat"))).toBe(true);
+    expect(bosque.find((l) => l.concept === "debug")?.starterProgram).toBeDefined();
+  });
+
+  it("every solution uses repeat, and some nest a repeat inside another", () => {
+    for (const level of bosque)
+      expect(commandsUsed(level.solution).has("repeat"), level.id).toBe(true);
+    const nested = bosque.filter((l) =>
+      l.solution.main.some((s) => s.kind === "repeat" && s.body.some((b) => b.kind === "repeat")),
+    );
+    expect(nested.map((l) => l.id)).toEqual(["w2-l7", "w2-challenge"]);
+  });
+
+  it("3 stars really need repeat: without it the shortest program is longer than stars.three", () => {
+    for (const level of bosque) {
+      // Trivial lower bound first: each apple needs its own "collect" chip without repeat.
+      const collects = level.goals.reduce((n, g) => (g.type === "collect" ? n + g.count : n), 0);
+      if (collects > level.stars.three) continue;
+      const flat = { ...level, toolbox: level.toolbox.filter((c) => c !== "repeat") };
+      const best = shortestSolution(flat);
+      expect(best === undefined || best > level.stars.three, `${level.id}: flat ${best}`).toBe(
+        true,
+      );
+    }
+  });
+
+  it("uses grids between 5×5 and 8×8", () => {
+    for (const level of bosque) {
+      expect(Math.min(level.grid.width, level.grid.height)).toBeGreaterThanOrEqual(5);
+      expect(Math.max(level.grid.width, level.grid.height)).toBeLessThanOrEqual(8);
     }
   });
 });
@@ -149,7 +191,8 @@ describe.each(allLevels.map((level) => [level.id, level] as const))("level %s", 
 
 describe("worlds index", () => {
   it("lists worlds and finds levels by id", () => {
-    expect(worlds.map((w) => w.id)).toEqual(["w1"]);
+    expect(worlds.map((w) => w.id)).toEqual(["w1", "w2"]);
+    expect(worlds.map((w) => w.newCommand)).toEqual(["move", "repeat"]);
     expect(findLevel("w1-l3")?.order).toBe(3);
     expect(findLevel("nope")).toBeUndefined();
   });

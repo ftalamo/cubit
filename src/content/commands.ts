@@ -44,6 +44,13 @@ export const commands = {
     narration: { id: "cmd.collect", text: "Recoger" },
     java: { es: "cubi.recoger();", en: "cubi.collect();" },
   },
+  repeat: {
+    id: "repeat",
+    icon: "repeat",
+    color: "repeat",
+    narration: { id: "cmd.repeat", text: "Repetir" },
+    java: { es: "for (int i = 0; i < N; i++) { … }", en: "for (int i = 0; i < N; i++) { … }" },
+  },
 } as const satisfies Partial<Record<CommandId, CommandDef>>;
 
 export type AvailableCommandId = keyof typeof commands;

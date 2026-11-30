@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { IconEditor, newChip, type Chip } from "@/components/editors/IconEditor";
+import { IconEditor } from "@/components/editors/IconEditor";
 import { IconButton } from "@/components/ui/IconButton";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { TopBar } from "@/components/ui/TopBar";
@@ -17,9 +17,13 @@ import { playSfx } from "@/lib/audio/sfx";
 import { speak, speakAll } from "@/lib/audio/speak";
 import {
   chipsToProgram,
+  findChip,
+  firstStep,
   maxChipsFor,
+  newChip,
   nextNeededCommand,
-  programToCommands,
+  programToSpecs,
+  type Chip,
 } from "@/lib/game/chips";
 import { useHydrated } from "@/lib/store/useHydrated";
 import { useLevelStore } from "@/lib/store/levelStore";
@@ -51,15 +55,17 @@ export function LevelScreen({ levelId }: { levelId: string }) {
   const [initialWorld] = useState<WorldState>(() => createWorld(level));
   const toolbox = level.toolbox.filter(isAvailableCommand);
   const maxChips = maxChipsFor(level.stars);
-  const isTutorial = level.worldId === "w1" && level.order === 1;
+  const isTutorial = level.order === 1;
+  const tutorialCommand = toolbox.includes(world.newCommand) ? world.newCommand : toolbox[0];
 
   const [chips, setChips] = useState<Chip[]>(() =>
-    level.starterProgram ? programToCommands(level.starterProgram).map(newChip) : [],
+    level.starterProgram ? programToSpecs(level.starterProgram).map(newChip) : [],
   );
   const [view, setView] = useState<WorldState>(initialWorld);
   const [status, setStatus] = useState<Status>("editing");
   const [mood, setMood] = useState<CubiMood>("idle");
   const [activeUid, setActiveUid] = useState<string>();
+  const [iterations, setIterations] = useState<Record<string, string>>({});
   const [speed, setSpeed] = useState<Speed>("normal");
   const [hintLevel, setHintLevel] = useState(0);
   const [earned, setEarned] = useState<1 | 2 | 3>();
@@ -81,6 +87,7 @@ export function LevelScreen({ levelId }: { levelId: string }) {
   }, [levelId]);
 
   const stopTimer = () => window.clearTimeout(timer.current);
+  const repeatTimesOf = (uid: string) => findChip(chips, uid)?.times ?? 0;
 
   const reset = () => {
     stopTimer();
@@ -88,6 +95,7 @@ export function LevelScreen({ levelId }: { levelId: string }) {
     setView(initialWorld);
     setMood("idle");
     setActiveUid(undefined);
+    setIterations({});
     setStatus("editing");
     setEarned(undefined);
   };
@@ -95,6 +103,7 @@ export function LevelScreen({ levelId }: { levelId: string }) {
   const finish = (result: RunResult) => {
     gen.current = null;
     setActiveUid(undefined);
+    setIterations({});
     if (result.status === "failed") return; // the error step already reacted
     const goals = evaluateGoals(level.goals, result.world);
     if (goals.every((g) => g.met)) {
@@ -131,6 +140,11 @@ export function LevelScreen({ levelId }: { levelId: string }) {
     setView(step.world);
     setActiveUid(step.stmtId);
     switch (step.event.kind) {
+      case "iteration": {
+        const label = `${step.event.index + 1}/${repeatTimesOf(step.stmtId)}`;
+        setIterations((it) => ({ ...it, [step.stmtId]: label }));
+        break;
+      }
       case "moved":
       case "turned":
         playSfx("tap");
@@ -183,6 +197,7 @@ export function LevelScreen({ levelId }: { levelId: string }) {
     stopTimer();
     gen.current = null;
     setActiveUid(undefined);
+    setIterations({});
     setStatus("editing");
   };
 
@@ -196,7 +211,7 @@ export function LevelScreen({ levelId }: { levelId: string }) {
     setHintLevel(levelN);
     speak(level.narration[`hint${levelN}` as "hint1" | "hint2" | "hint3"]);
     if (levelN === 3 && chips.length === 0) {
-      const first = programToCommands(level.solution)[0];
+      const first = firstStep(level.solution);
       if (first) edit([newChip(first)]);
     }
   };
@@ -245,7 +260,7 @@ export function LevelScreen({ levelId }: { levelId: string }) {
             goals={level.goals}
             stepMs={SPEED_MS[speed]}
             mood={mood}
-            cellSize={84}
+            cellSize={Math.floor(Math.min(84, 520 / Math.max(level.grid.width, level.grid.height)))}
           />
         </div>
         <div className="flex max-w-[30rem] flex-1 flex-col gap-3">
@@ -257,9 +272,10 @@ export function LevelScreen({ levelId }: { levelId: string }) {
             activeUid={activeUid}
             hintCommand={hintCommand}
             maxChips={maxChips}
+            iterations={iterations}
             toolboxOverlay={
-              isTutorial && chips.length === 0 && toolbox[0]
-                ? { command: toolbox[0], node: <TutorialHand /> }
+              isTutorial && chips.length === 0 && tutorialCommand
+                ? { command: tutorialCommand, node: <TutorialHand /> }
                 : undefined
             }
             controls={
@@ -300,9 +316,7 @@ export function LevelScreen({ levelId }: { levelId: string }) {
           stars={earned}
           onReplay={() => {
             reset();
-            setChips(
-              level.starterProgram ? programToCommands(level.starterProgram).map(newChip) : [],
-            );
+            setChips(level.starterProgram ? programToSpecs(level.starterProgram).map(newChip) : []);
             intro();
           }}
           onMap={() => router.push(`/mundo/${world.id}`)}
