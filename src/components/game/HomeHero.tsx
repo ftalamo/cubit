@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BigButton } from "@/components/ui/BigButton";
 import { PlayIcon } from "@/components/ui/PlayIcon";
@@ -7,8 +8,9 @@ import { strings } from "@/content/strings.es-CL";
 import { speak } from "@/lib/audio/speak";
 import { CubiSprite, type CubiExpression } from "./CubiSprite";
 
-/** Placeholder home (Phase 0): Cubi greets on tap; "Jugar" makes Cubi celebrate and talk. */
+/** Home: Cubi greets on tap; "Jugar" makes Cubi celebrate and goes to the island. */
 export function HomeHero() {
+  const router = useRouter();
   const [expression, setExpression] = useState<CubiExpression>("happy");
   const [bounceKey, setBounceKey] = useState(0);
 
@@ -16,6 +18,7 @@ export function HomeHero() {
     setExpression("celebrating");
     setBounceKey((k) => k + 1);
     speak(strings.home.play);
+    window.setTimeout(() => router.push("/isla"), 900);
   };
 
   return (

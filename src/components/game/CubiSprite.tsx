@@ -1,9 +1,9 @@
 /**
  * Cubi — original turquoise cube robot with a screen face and an antenna light.
  * Drawn on a 16×16 pixel grid with SVG rects (no external assets).
- * Phase 0 ships two expressions; Phase 2A adds "thinking" and "dizzy".
+ * Four expressions: happy, thinking, dizzy, celebrating.
  */
-export type CubiExpression = "happy" | "celebrating";
+export type CubiExpression = "happy" | "thinking" | "dizzy" | "celebrating";
 
 type Px = readonly [x: number, y: number, w?: number, h?: number];
 
@@ -35,6 +35,35 @@ const FACES: Record<CubiExpression, { eyes: Px[]; mouth: Px[]; shine: Px[]; tong
       [6, 11, 4, 1],
       [5, 10, 1, 1],
       [10, 10, 1, 1],
+    ],
+  },
+  thinking: {
+    // eyes looking up-right, small flat mouth
+    eyes: [
+      [6, 8, 1, 2],
+      [10, 8, 1, 2],
+    ],
+    shine: [],
+    mouth: [[7, 11, 2, 1]],
+  },
+  dizzy: {
+    // "x x" eyes and a wobbly mouth
+    eyes: [
+      [4, 8, 1, 1],
+      [6, 8, 1, 1],
+      [5, 9, 1, 1],
+      [4, 10, 1, 1],
+      [6, 10, 1, 1],
+      [9, 8, 1, 1],
+      [11, 8, 1, 1],
+      [10, 9, 1, 1],
+      [9, 10, 1, 1],
+      [11, 10, 1, 1],
+    ],
+    shine: [],
+    mouth: [
+      [7, 11, 1, 1],
+      [8, 12, 1, 1],
     ],
   },
   celebrating: {

@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("home shows Cubi and a big Play button that makes Cubi celebrate", async ({ page }) => {
+test("home shows Cubi and a big Play button that celebrates and opens the island", async ({
+  page,
+}) => {
   const external: string[] = [];
   page.on("request", (req) => {
     const url = new URL(req.url());
@@ -25,6 +27,7 @@ test("home shows Cubi and a big Play button that makes Cubi celebrate", async ({
 
   await play.tap();
   await expect(cubi).toHaveAttribute("data-expression", "celebrating");
+  await expect(page).toHaveURL(/\/isla$/);
 
   expect(external).toEqual([]);
 });

@@ -51,7 +51,10 @@ Aceptación: cobertura ≥ 90% en `src/core`; los 11 niveles del Mundo 1 se resu
 
 ---
 
-## [ ] Fase 2A — Módulo 0 "Terraformación" ⭐ (primera prueba con el niño)
+## [~] Fase 2A — Módulo 0 "Terraformación" ⭐ (primera prueba con el niño)
+
+> 2026-11-30: implementada (8 estaciones + gran final, 16 tipos de actividad, isla con 10 etapas, Libro de
+> Cubi), `npm run check` y e2e en verde. Falta: deploy y **probarla con el niño**; al hacerlo, marcar `[x]`.
 
 **Objetivo:** el niño juega las 8 estaciones + el gran final y entiende los conceptos sin ver código.
 

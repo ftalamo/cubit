@@ -2,6 +2,27 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Fechas en hora de Chile.
 
+## [0.3.0] — 2026-11-30 · Fase 2A
+
+### Agregado
+- **Módulo 0 "Terraformación"** jugable en `/isla`: isla flotante con 9 puntos (8 estaciones + gran final) que
+  se terraforma por capas (pasto, árboles, camino, río y cascada, molino y faroles, casa, aldea, cofre y portal).
+- `/isla/[estación]`: intro de la estación → actividades → frase-concepto de Cubi (página nueva del libro).
+- `/isla/libro`: "El Libro de Cubi" con las 8 frases-concepto (tocar para escucharlas).
+- `src/core/activities`: tipos y evaluadores puros de los 16 tipos de actividad + validación de contenido.
+- 16 componentes de actividad táctiles y narrados; tras 2 intentos fallidos se ilumina la respuesta para que
+  el niño la repita (nunca bloquea).
+- Contenido completo (`src/content/module0`): 25 actividades en 8 estaciones + 5 en el gran final, con
+  narraciones, dibujos y actividad desenchufada para padres por estación.
+- Audio: narración en cola (`speak`, `speakAll`) y efectos sintetizados con Web Audio; botón de silencio.
+- Progreso del Módulo 0 y silencio guardados en el dispositivo (localStorage).
+- Cubi con 4 expresiones (feliz, pensando, mareado, celebrando); bloques, gemas y cofres en SVG propio.
+- Tests: evaluadores (16 tipos), contenido del Módulo 0 y e2e "inicio → isla → estación 0.2 → la isla gana
+  árboles", revelado tras 2 errores y progreso que sobrevive a recargar.
+
+### Cambiado
+- El botón "Jugar" de la portada lleva a la isla.
+
 ## [0.2.0] — 2026-11-30 · Fase 1
 
 ### Agregado

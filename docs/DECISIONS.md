@@ -67,3 +67,45 @@ asignación de primer nivel; si no, se declara al inicio de `main`. Si una funci
 **Decisión:** las cuadrículas se diseñaron para que el óptimo del currículo sea el mínimo real; un test con
 búsqueda en anchura (BFS) lo verifica para cada nivel.
 **Motivo:** que 3 estrellas signifique de verdad "solución óptima".
+
+## 2026-11-30 · Dibujos de las tarjetas del Módulo 0 con emojis del sistema
+
+**Decisión:** los pictogramas de las tarjetas (acciones, comida, clima…) son emojis del sistema; Cubi, la isla,
+los bloques, gemas y cofres siguen siendo SVG propios.
+**Motivo:** son decenas de dibujos y el emoji los da reconocibles sin descargar nada (los dibuja el
+dispositivo). No son personajes de terceros. Si más adelante se quiere un estilo 100% uniforme, se pueden
+reemplazar uno a uno en `src/content/module0/pictures.ts` sin tocar las actividades.
+
+## 2026-11-30 · Tocar en vez de arrastrar en el Módulo 0
+
+**Decisión:** las actividades se juegan tocando (tocar tarjeta → va al siguiente espacio; tocar algo puesto →
+vuelve). Para elegir, se toca (y se escucha) y se confirma con "¡Listo!".
+**Motivo:** a los 5 años tocar es más confiable que arrastrar en tablet, y separar "escuchar" de "decidir"
+permite explorar las opciones sin equivocarse. El arrastre con dnd-kit queda para el editor de íconos (2B).
+
+## 2026-11-30 · Revelado tras 2 intentos = modo pista
+
+**Decisión:** después de 2 errores, la actividad se reinicia con la siguiente acción correcta iluminada, y el
+niño la repite tocándola.
+**Motivo:** cumple "la respuesta se muestra y el niño la repite" sin animaciones distintas por tipo, y el niño
+sigue haciendo la acción él mismo.
+
+## 2026-11-30 · Progreso del Módulo 0 guardado desde ya
+
+**Decisión:** un store Zustand mínimo con `persist` (`cubocodigo:module0`) guarda estaciones completadas y
+etapas ya animadas; otro guarda el silencio.
+**Motivo:** sin esto, recargar la página borraría la isla y frustraría al niño. La Fase 3 lo integrará al
+`SaveData` versionado con perfiles.
+
+## 2026-11-30 · Estaciones abiertas, con la siguiente recomendada
+
+**Decisión:** todas las estaciones se pueden tocar; la siguiente recomendada brilla. El gran final también
+abre, pero Cubi avisa que conviene terminar antes las otras. El portal, una vez abierto, solo anuncia que
+"muy pronto" lleva al Mundo 1 (Fase 2B).
+**Motivo:** el currículo recomienda el orden pero dice que no es bloqueante.
+
+## 2026-11-30 · Sin librería de animación por ahora
+
+**Decisión:** las animaciones de la isla y de Cubi son CSS (`@keyframes`) y respetan `prefers-reduced-motion`.
+Motion se agregará en la Fase 2B para el mundo en cuadrícula.
+**Motivo:** no sumar una dependencia que todavía no se necesita.
