@@ -1,4 +1,4 @@
-import type { Program, Stmt } from "@/core/ast";
+import type { BlockType, Program, Stmt } from "@/core/ast";
 import { commandIdOf } from "@/core/toolbox";
 import { isAvailableCommand, type AvailableCommandId } from "@/content/commands";
 
@@ -11,6 +11,8 @@ export interface Chip {
   command: AvailableCommandId;
   times?: number;
   body?: Chip[];
+  /** Block placed by a "place" chip (default plank). */
+  block?: BlockType;
 }
 
 /** A chip as written in content/tests: no uid. */
@@ -18,6 +20,7 @@ export interface ChipSpec {
   command: AvailableCommandId;
   times?: number;
   body?: ChipSpec[];
+  block?: BlockType;
 }
 
 export const MAIN = "main";
@@ -27,12 +30,15 @@ export const REPEAT_MAX = 5;
 export const MAX_REPEAT_DEPTH = 2;
 
 let counter = 0;
+/** Per-page-load prefix so chips restored from storage never collide with new ones. */
+const SESSION = Math.random().toString(36).slice(2, 6);
 export function newChip(spec: ChipSpec): Chip {
-  const chip: Chip = { uid: `c${++counter}`, command: spec.command };
+  const chip: Chip = { uid: `c${SESSION}${++counter}`, command: spec.command };
   if (spec.command === "repeat") {
     chip.times = spec.times ?? 3;
     chip.body = (spec.body ?? []).map(newChip);
   }
+  if (spec.command === "place") chip.block = spec.block ?? "plank";
   return chip;
 }
 
@@ -50,6 +56,10 @@ function chipToStmt(chip: Chip): Stmt {
       return { kind: "turn", id: chip.uid, dir: "right" };
     case "collect":
       return { kind: "collect", id: chip.uid };
+    case "mine":
+      return { kind: "mine", id: chip.uid };
+    case "place":
+      return { kind: "place", id: chip.uid, block: chip.block ?? "plank" };
     case "repeat":
       return {
         kind: "repeat",
@@ -72,6 +82,7 @@ function stmtToSpec(stmt: Stmt): ChipSpec | undefined {
       body: stmt.body.map(stmtToSpec).filter((s): s is ChipSpec => s !== undefined),
     };
   }
+  if (stmt.kind === "place") return { command: "place", block: stmt.block };
   const id = commandIdOf(stmt);
   return isAvailableCommand(id) ? { command: id } : undefined;
 }

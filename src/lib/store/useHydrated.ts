@@ -1,29 +1,19 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { useAudioStore } from "./audioStore";
-import { useLevelStore } from "./levelStore";
-import { useModule0Store } from "./module0Store";
+import { useSaveStore } from "./saveStore";
 
-const stores = [useAudioStore, useModule0Store, useLevelStore];
-
-function subscribe(onChange: () => void) {
-  const unsubs = stores.map((store) => store.persist.onFinishHydration(onChange));
-  return () => unsubs.forEach((u) => u());
-}
-
-const getSnapshot = () => stores.every((store) => store.persist.hasHydrated());
+const subscribe = (onChange: () => void) => useSaveStore.persist.onFinishHydration(onChange);
+const getSnapshot = () => useSaveStore.persist.hasHydrated();
 const getServerSnapshot = () => false;
 
 /**
- * Loads persisted stores after mount (avoids SSR/client mismatches) and tells
+ * Loads the saved data after mount (avoids SSR/client mismatches) and tells
  * components when the saved progress is available.
  */
 export function useHydrated(): boolean {
   useEffect(() => {
-    for (const store of stores) {
-      if (!store.persist.hasHydrated()) void store.persist.rehydrate();
-    }
+    if (!useSaveStore.persist.hasHydrated()) void useSaveStore.persist.rehydrate();
   }, []);
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

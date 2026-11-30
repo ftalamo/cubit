@@ -100,7 +100,14 @@ Aceptación: se juegan los 11 niveles con touch en 1024×768 sin leer; deploy en
 
 ---
 
-## [ ] Fase 3 — Progreso, mapa, padres y offline
+## [~] Fase 3 — Progreso, mapa, padres y offline
+
+> 2026-11-30: **implementada**: `SaveData` versionado con hasta 3 perfiles (Cubi de colores) y migración del
+> progreso anterior; mapa de mundos `/mapa` con desbloqueo secuencial; puerta de padres (mantener 2 s +
+> multiplicación) y área de padres (`/padres`, `/padres/ajustes`, `/padres/guia`); límite de sesión con
+> pantalla "Cubi necesita recargar batería"; PWA instalable que funciona sin conexión (service worker propio,
+> ver DECISIONS) y aviso "gira la tablet". Pendiente: script opcional de narración MP3 (se pasa a la Fase 5)
+> y probar en la tablet real el modo avión y la instalación; luego `[x]`.
 
 Tareas:
 - Stores Zustand con persistencia versionada (`SaveData`), perfiles (hasta 3) con avatar.
@@ -120,9 +127,9 @@ trivial para un niño.
 
 ## [~] Fase 4 — Mundos 2 y 3 (bucles y depuración)
 
-> 2026-11-30: **Mundo 2 "El Bosque" listo** (adelantado a pedido del dueño): ficha "repetir ×N" anidable
-> (2 niveles), 10 niveles con desafío y un nivel "arregla el número". Pendiente: Mundo 3 (picar/poner),
-> minijuegos *Patrones* y *¿Qué falló?*, y modo creativo v1.
+> 2026-11-30: **implementada completa**: Mundo 2 "El Bosque" (repetir ×N anidable), Mundo 3 "La Mina"
+> (picar / poner tablón, niveles "arregla el error"), minijuegos *Receta*, *Patrones* y *¿Qué falló?*, y modo
+> creativo v1 (`/creativo`). Falta: probar con el niño que anidar repetir con touch no frustra; luego `[x]`.
 
 Tareas: ficha "repetir ×N" anidable en modo Íconos, comandos picar/poner, niveles de los mundos 2 y 3,
 minijuegos *Patrones* y *¿Qué falló?*, modo creativo v1 (construir a mano + programa con comandos desbloqueados).

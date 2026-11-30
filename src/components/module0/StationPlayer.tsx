@@ -10,7 +10,7 @@ import { bookStations, FINAL_STATION_ID, findStation } from "@/content/module0/s
 import { playSfx } from "@/lib/audio/sfx";
 import { speak, speakAll } from "@/lib/audio/speak";
 import { useHydrated } from "@/lib/store/useHydrated";
-import { useModule0Store } from "@/lib/store/module0Store";
+import { useSaveStore } from "@/lib/store/saveStore";
 import { ActivityRunner } from "./ActivityRunner";
 import { CubiActor } from "./CubiActor";
 
@@ -21,7 +21,7 @@ export function StationPlayer({ stationId }: { stationId: string }) {
   const station = findStation(stationId);
   const router = useRouter();
   useHydrated();
-  const completeStation = useModule0Store((s) => s.completeStation);
+  const completeStation = useSaveStore((s) => s.completeStation);
   const [phase, setPhase] = useState<Phase>({ kind: "intro" });
   const [listenKey, setListenKey] = useState(0);
   const isFinal = stationId === FINAL_STATION_ID;

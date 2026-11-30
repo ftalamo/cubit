@@ -3,6 +3,7 @@ import { stations } from "@/content/module0/stations";
 import type { AvailableCommandId } from "@/content/commands";
 import { pradera } from "./w1-pradera";
 import { bosque } from "./w2-bosque";
+import { mina } from "./w3-mina";
 
 export interface WorldDef {
   id: string;
@@ -34,6 +35,24 @@ export const worlds: WorldDef[] = [
     newCommand: "repeat",
     levels: bosque,
   },
+  {
+    id: "w3",
+    order: 3,
+    name: "La Mina",
+    intro:
+      "¡Bajamos a La Mina! Aquí puedo picar piedras y poner tablones. Y si algo sale mal… ¿Te acuerdas? Busco el paso equivocado y lo arreglo.",
+    newCommand: "mine",
+    levels: mina,
+  },
+];
+
+/** Worlds from the curriculum not built yet: shown on the map as "muy pronto". */
+export const upcomingWorlds: readonly { order: number; name: string }[] = [
+  { order: 4, name: "El Río" },
+  { order: 5, name: "La Aldea" },
+  { order: 6, name: "La Fábrica" },
+  { order: 7, name: "La Noche" },
+  { order: 8, name: "El Taller" },
 ];
 
 export const allLevels: Level[] = worlds.flatMap((world) => world.levels);

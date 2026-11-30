@@ -141,10 +141,10 @@ describe("interpreter: runtime errors (never thrown)", () => {
 });
 
 describe("interpreter: blocks (mine / place)", () => {
-  it("mines a solid block ahead, turning it into grass", () => {
+  it("mines a solid block ahead, leaving bare ground", () => {
     const { result } = execute(program([mine(), move()]), world(["GSG"]));
     expect(result.status).toBe("completed");
-    expect(result.world.tiles[0]).toBe("GGG");
+    expect(result.world.tiles[0]).toBe("GDG");
   });
 
   it("cannot mine air", () => {

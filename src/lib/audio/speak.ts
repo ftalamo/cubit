@@ -1,5 +1,5 @@
 import type { Narratable } from "@/content/strings.es-CL";
-import { useAudioStore } from "@/lib/store/audioStore";
+import { useSaveStore } from "@/lib/store/saveStore";
 import { pickSpanishVoice } from "./voice";
 
 export type SpeakInput = Narratable | string;
@@ -28,14 +28,18 @@ export function speak(input: SpeakInput, options: SpeakOptions = {}): void {
   const s = synth();
   if (!s) return;
   if (!options.queue) s.cancel();
-  if (useAudioStore.getState().muted) return;
+  const settings = useSaveStore.getState().settings;
+  if (settings.muted) return;
   const text = textOf(input).trim();
   if (!text) return;
   const utterance = new SpeechSynthesisUtterance(text);
-  const voice = pickSpanishVoice(s.getVoices());
+  const voices = s.getVoices();
+  const voice =
+    voices.find((v) => settings.voice !== "" && v.voiceURI === settings.voice) ??
+    pickSpanishVoice(voices);
   utterance.lang = voice?.lang ?? "es-CL";
   if (voice) utterance.voice = voice;
-  utterance.rate = options.rate ?? 0.9;
+  utterance.rate = options.rate ?? settings.speechRate;
   s.speak(utterance);
 }
 

@@ -2,6 +2,46 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Fechas en hora de Chile.
 
+## [0.7.0] — 2026-11-30 · Fase 3: perfiles, mapa, padres y sin conexión
+
+### Agregado
+- **Perfiles** (hasta 3): cada niño con su Cubi de color y su propio progreso. En Inicio, "¿Quién juega?".
+- **Mapa de mundos** (`/mapa`): la isla como punto de partida, La Pradera, El Bosque y La Mina con estrellas,
+  candado en los mundos cerrados y "muy pronto" para los mundos 4–8. Desbloqueo secuencial.
+- **Puerta de padres** (candado en Inicio: mantener 2 s + multiplicación) y **área de padres**:
+  progreso por mundo y nivel (estrellas, fichas, fecha), Módulo 0 con sus actividades sin pantalla,
+  conceptos dominados; ajustes de modo, límite de sesión, voz y velocidad, efectos, silencio, perfiles
+  (agregar, renombrar, avatar, omitir Módulo 0, reiniciar, borrar) y respaldo (descargar / cargar JSON);
+  guía "Cómo acompañar".
+- **Límite de sesión** (10/15/20/30 min): pantalla "¡Cubi necesita recargar batería!" que solo un adulto reabre.
+- **Juega sin conexión**: app instalable (manifest e íconos originales) con service worker que guarda todas
+  las páginas tras la primera visita.
+- Aviso **"Gira la tablet"** en vertical.
+
+### Cambiado
+- Todo el guardado pasa a una sola clave versionada; el progreso anterior se migra solo a "Jugador 1".
+- "Jugar" va a la isla mientras falte el Módulo 0 y al mapa después. Volver desde un mundo o la isla lleva al mapa.
+- El botón de mundo siguiente muestra candado hasta terminar el mundo actual.
+- `npm run build` genera primero `public/sw.js`.
+
+## [0.6.0] — 2026-11-30 · Fase 4 completa
+
+### Agregado
+- **Mundo 3 "La Mina"** (`/mundo/w3`): fichas **picar** (pico naranja) y **poner tablón** (cubo café);
+  10 niveles en túneles de piedra con ríos subterráneos y gemas, incluidos 3 de "arregla el error"
+  (falta un paso, orden equivocado, número de repetir equivocado) y un desafío.
+- **Minijuegos** (`/minijuego/[id]`), uno por mundo, con el motor del Módulo 0: *Receta* (ordenar: arcoíris,
+  huevo frito, lavarse los dientes), *Patrones* (completar filas, ritmo, contar grupos) y *¿Qué falló?*
+  (encontrar el paso equivocado). Botón 🎲 en cada mapa, con estrella al completarlo.
+- **Modo creativo v1** (`/creativo`, botón 🧱 en los mapas): pintar una cuadrícula de 8×8 (pasto, tierra,
+  arena, piedra, árbol, agua, tablón, casa, manzanas, gemas), poner y girar a Cubi, y programarlo con las
+  fichas desbloqueadas (repetir tras jugar El Bosque; picar y poner tras jugar La Mina). Se guarda solo.
+- Botón para pasar de El Bosque a La Mina.
+
+### Cambiado
+- Picar una piedra deja tierra (antes pasto).
+- La lógica de ejecución se comparte entre niveles y modo creativo (`useProgramRunner`).
+
 ## [0.5.0] — 2026-11-30 · Mundo 2 "El Bosque" (adelanto de la Fase 4)
 
 ### Agregado

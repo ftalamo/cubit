@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { pradera } from "@/content/worlds/w1-pradera";
 import { bosque } from "@/content/worlds/w2-bosque";
+import { mina } from "@/content/worlds/w3-mina";
 import { allLevels, findLevel, worlds } from "@/content/worlds";
 import { commands, isAvailableCommand } from "@/content/commands";
 import { countBlocks, playLevel } from "@/core/goals";
@@ -116,7 +117,7 @@ describe("World 1 — La Pradera", () => {
     for (const command of Object.values(commands)) {
       expect(command.narration.text.length).toBeGreaterThan(0);
       const pattern =
-        command.id === "repeat" ? /^for \(int i = 0; i < N; i\+\+\)/ : /^cubi\.\w+\(\);$/;
+        command.id === "repeat" ? /^for \(int i = 0; i < N; i\+\+\)/ : /^cubi\.\w+\([\w.]*\);$/;
       expect(command.java.es).toMatch(pattern);
       expect(command.java.en).toMatch(pattern);
     }
@@ -162,6 +163,37 @@ describe("World 2 — El Bosque", () => {
   });
 });
 
+describe("World 3 — La Mina", () => {
+  it("has 10 levels about debugging and blocks, ending with a challenge", () => {
+    expect(mina).toHaveLength(10);
+    expect(mina.every((l) => l.concept === "debug")).toBe(true);
+    expect(mina.at(-1)?.isChallenge).toBe(true);
+    expect(mina.filter((l) => l.starterProgram).map((l) => l.id)).toEqual([
+      "w3-l5",
+      "w3-l7",
+      "w3-l9",
+    ]);
+  });
+
+  it("solutions use mining and building, and there is no way around the stones and water", () => {
+    const used = new Set(mina.flatMap((l) => [...commandsUsed(l.solution)]));
+    expect(used.has("mine")).toBe(true);
+    expect(used.has("place")).toBe(true);
+    for (const level of mina) {
+      if (level.goals.some((g) => g.type === "reach")) {
+        // Without mine/place the goal is unreachable: only walking is not enough.
+        const walkOnly = {
+          ...level,
+          toolbox: level.toolbox.filter((c) => c !== "mine" && c !== "place"),
+        };
+        if (level.toolbox.includes("mine") || level.toolbox.includes("place")) {
+          expect(shortestSolution(walkOnly), level.id).toBeUndefined();
+        }
+      }
+    }
+  });
+});
+
 describe.each(allLevels.map((level) => [level.id, level] as const))("level %s", (_id, level) => {
   it("is valid and solved by its reference solution", () => {
     expect(validateLevel(level)).toEqual([]);
@@ -191,8 +223,8 @@ describe.each(allLevels.map((level) => [level.id, level] as const))("level %s", 
 
 describe("worlds index", () => {
   it("lists worlds and finds levels by id", () => {
-    expect(worlds.map((w) => w.id)).toEqual(["w1", "w2"]);
-    expect(worlds.map((w) => w.newCommand)).toEqual(["move", "repeat"]);
+    expect(worlds.map((w) => w.id)).toEqual(["w1", "w2", "w3"]);
+    expect(worlds.map((w) => w.newCommand)).toEqual(["move", "repeat", "mine"]);
     expect(findLevel("w1-l3")?.order).toBe(3);
     expect(findLevel("nope")).toBeUndefined();
   });

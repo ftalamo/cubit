@@ -97,6 +97,24 @@ export const pictures = {
   nap: { emoji: "😴", say: "Dormir siesta" },
   "magic-button": { emoji: "✨", say: "El botón mágico" },
 
+  // Minigames
+  cloud: { emoji: "☁️", say: "Se juntan las nubes" },
+  rainbow: { emoji: "🌈", say: "Sale el arcoíris" },
+  egg: { emoji: "🥚", say: "Sacar un huevo" },
+  fry: { emoji: "🍳", say: "Freír el huevo" },
+  plate: { emoji: "🍽️", say: "Servir en el plato" },
+  toothpaste: { emoji: "🪥", say: "Poner pasta en el cepillo" },
+  brushing: { emoji: "😁", say: "Cepillarse los dientes" },
+  rinse: { emoji: "🚰", say: "Enjuagarse" },
+  "mine-rock": { emoji: "⛏️", say: "Picar la piedra" },
+  "walk-ahead": { emoji: "🚶", say: "Avanzar" },
+  "take-gem": { emoji: "💎", say: "Recoger la gema" },
+  "fall-asleep": { emoji: "😴", say: "Dormir una siesta" },
+  asleep: { emoji: "💤", say: "¡Me quedé dormido y no llegué!" },
+  plank: { emoji: "🪵", say: "Poner un tablón" },
+  "jump-water": { emoji: "🏊", say: "Saltar al agua" },
+  splash: { emoji: "💦", say: "¡Splash! Me mojé" },
+
   // Data (station 0.8)
   "gem-red": { gem: "red", say: "Gema roja" },
   "gem-blue": { gem: "blue", say: "Gema azul" },

@@ -152,3 +152,75 @@ También se puede arrastrar a cualquier bloque. El número se cambia tocándolo 
 máximo: un repetir dentro de otro.
 **Motivo:** tocar sigue siendo la vía principal para un niño de 5–6 años; el bloque destacado deja claro
 "dónde va lo que toco".
+
+## 2026-11-30 · Ficha "poner" = tablón
+
+**Decisión:** en modo Íconos la ficha café siempre pone un tablón (sirve de puente sobre el agua y de piso).
+El AST ya soporta cualquier bloque (`place` con `block`); elegir el bloque llegará con el modo Bloques.
+**Motivo:** una ficha con un solo efecto es más clara a los 5–6 años, y el Mundo 3 solo necesita puentes.
+
+## 2026-11-30 · Modo creativo v1
+
+**Decisión:** una sola creación, guardada automáticamente en el dispositivo; cuadrícula fija de 8×8;
+pintar tocando o arrastrando el dedo; Cubi e ítems solo sobre piso; los comandos se desbloquean al haber
+jugado al menos un nivel del mundo que los enseña. Guardar varias creaciones con miniatura queda para después.
+**Motivo:** lo mínimo útil para jugar libre sin agregar gestión de archivos.
+
+## 2026-11-30 · Minijuego *Receta* adelantado
+
+**Decisión:** el minijuego *Receta* (Mundo 1, listado en la Fase 3) se hizo junto con *Patrones* y *¿Qué falló?*.
+**Motivo:** los tres usan el mismo motor de actividades del Módulo 0; hacerlos juntos fue más simple.
+
+## 2026-11-30 · Un solo store guardado, con perfiles
+
+**Decisión:** todo lo que se guarda vive en una sola clave `cubocodigo:save` (`SaveData` versión 1): perfiles
+(hasta 3, avatar = Cubi de un color), progreso por perfil (niveles, minijuegos `mg-*` y estaciones `m0-*`),
+estado de la isla, creación del modo creativo, ajustes y sesión. Al abrir por primera vez se migra el progreso
+de las claves anteriores (`levels`, `module0`, `creative`, `audio`) a "Jugador 1" y se borran. Todo dato que
+entra (guardado viejo o respaldo importado) pasa por `parseSave`, que descarta lo inválido.
+Los perfiles se crean desde el área de padres; en Inicio el niño solo elige "¿Quién juega?".
+**Motivo:** respaldo/importación de un solo archivo, migraciones en un lugar, y el niño no puede crear
+perfiles por accidente.
+
+## 2026-11-30 · Desbloqueo de mundos
+
+**Decisión:** el Mundo 1 se abre al terminar la estación final del Módulo 0 (o si un adulto marca "omitir
+Módulo 0"); cada mundo siguiente se abre cuando todos los niveles no-desafío del anterior tienen al menos una
+estrella. Un mundo donde ya hay progreso nunca se vuelve a cerrar. El bloqueo es del mapa (las URL directas
+siguen funcionando: un niño no las escribe). "Jugar" lleva a la isla mientras el Módulo 0 no esté hecho y
+al mapa después.
+**Motivo:** desbloqueo secuencial sin trabas: el desafío es opcional y nunca se pierde progreso.
+
+## 2026-11-30 · Puerta y área de padres
+
+**Decisión:** candado discreto (esquina de Inicio y pantalla de batería) → mantener 2 s → multiplicación de
+6–9 × 6–9 escrita, sin narración. La puerta abierta dura 15 min solo en memoria (recargar la pide otra vez).
+Área en tres páginas: Progreso, Ajustes, Cómo acompañar. Los modos Bloques/Puente/Java aparecen como
+"próximamente". Las confirmaciones (borrar, reiniciar, importar) son en la misma página, sin `confirm()`.
+**Motivo:** lo pedido en `04-UX-DESIGN.md`; no trivial para un niño de 5–6 años que aún no multiplica.
+
+## 2026-11-30 · Límite de sesión
+
+**Decisión:** se cuenta solo el tiempo con la pantalla visible (pulso cada 15 s, máx. 1 min por pulso);
+una pausa de más de 30 min empieza una sesión nueva. Al cumplirse el límite, la pantalla "¡Cubi necesita
+recargar batería!" queda guardada (recargar no la quita) hasta que un adulto pasa la puerta. El área de
+padres nunca se bloquea.
+**Motivo:** que cerrar y abrir la app no sirva para saltarse el límite, y que una tablet olvidada no cuente.
+
+## 2026-11-30 · Offline con service worker propio (no Serwist)
+
+**Decisión:** en vez de Serwist se usa un service worker propio pequeño (`scripts/sw-template.js`), que
+`scripts/build-sw.ts` genera en `public/sw.js` antes de `next build` con la lista de todas las páginas
+(`src/content/routes.ts`) y una versión por deploy. Al instalarse precarga cada página y los archivos
+`/_next/static` que esas páginas usan (y las fuentes del CSS). Páginas: red primero con respaldo en caché;
+estáticos: caché primero; payloads RSC: solo red (si fallan, Next carga la página completa desde la caché).
+Solo en producción. Manifest en `src/app/manifest.ts`, íconos originales en `public/icons`.
+**Motivo:** `@serwist/turbopack` depende de opciones de ruta (`dynamic`, `revalidate`) incompatibles con
+`cacheComponents`, y `@serwist/next` requiere webpack. El SW propio no agrega dependencias, no hace llamadas
+externas y se prueba en e2e (modo sin conexión).
+
+## 2026-11-30 · Narración MP3 pregenerada pasa a la Fase 5
+
+**Decisión:** el script opcional de MP3 queda para la Fase 5 (pulido de audio).
+**Motivo:** requiere elegir un motor de voz local en Windows y no bloquea jugar sin conexión (`speechSynthesis`
+funciona offline con voces instaladas).

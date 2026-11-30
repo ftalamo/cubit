@@ -8,12 +8,12 @@ import { bookStations } from "@/content/module0/stations";
 import { playSfx } from "@/lib/audio/sfx";
 import { speak } from "@/lib/audio/speak";
 import { useHydrated } from "@/lib/store/useHydrated";
-import { useModule0Store } from "@/lib/store/module0Store";
+import { useModule0Completed } from "@/lib/store/saveStore";
 
 /** "El Libro de Cubi": one page per station with its concept phrase (tap to hear it). */
 export function CubiBook() {
   const hydrated = useHydrated();
-  const completed = useModule0Store((s) => s.completed);
+  const completed = useModule0Completed();
 
   useEffect(() => {
     speak(strings.book.title);

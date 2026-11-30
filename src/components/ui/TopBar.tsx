@@ -5,13 +5,13 @@ import type { ReactNode } from "react";
 import { strings } from "@/content/strings.es-CL";
 import { playSfx } from "@/lib/audio/sfx";
 import { speak, stopSpeaking } from "@/lib/audio/speak";
-import { useAudioStore } from "@/lib/store/audioStore";
+import { useSaveStore } from "@/lib/store/saveStore";
 import { IconButton } from "./IconButton";
 import { PixelIcon } from "./PixelIcon";
 
 export interface TopBarProps {
   /** Where the "house" button goes (home or island). */
-  back: { href: string; label: "home" | "island" | "map" };
+  back: { href: string; label: "home" | "island" | "map" | "worldMap" };
   title?: string;
   /** Replays the current narration. */
   onListen?: () => void;
@@ -20,8 +20,8 @@ export interface TopBarProps {
 
 /** Always-visible top bar: back home/island, title, listen again, mute. */
 export function TopBar({ back, title, onListen, extra }: TopBarProps) {
-  const muted = useAudioStore((s) => s.muted);
-  const toggleMuted = useAudioStore((s) => s.toggleMuted);
+  const muted = useSaveStore((s) => s.settings.muted);
+  const toggleMuted = useSaveStore((s) => s.toggleMuted);
   const backLabel = strings.nav[back.label];
   return (
     <header className="flex items-center gap-3 px-4 py-3">

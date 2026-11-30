@@ -3,7 +3,7 @@ import type { BlockType, Direction } from "./ast";
 /**
  * Grid legend (one character per tile, rows top to bottom, y grows downwards):
  *  G grass · D dirt · A sand · P plank (bridge) · H house (home) — walkable floor
- *  S stone · T tree · O wood log — solid blocks
+ *  S stone · T tree · O wood log — solid blocks (mining one leaves dirt)
  *  W water — Cubi falls in if it walks onto it
  */
 export const TILE_LEGEND = {

@@ -10,7 +10,7 @@ import { FINAL_STATION_ID, stations } from "@/content/module0/stations";
 import { playSfx } from "@/lib/audio/sfx";
 import { speak } from "@/lib/audio/speak";
 import { useHydrated } from "@/lib/store/useHydrated";
-import { useModule0Store } from "@/lib/store/module0Store";
+import { useActiveData, useModule0Completed, useSaveStore } from "@/lib/store/saveStore";
 import { useRouter } from "next/navigation";
 import { CubiActor } from "./CubiActor";
 import { IslandView } from "./IslandView";
@@ -33,9 +33,9 @@ const ANIMATION_MS = 3500;
 export function IslandScreen() {
   const hydrated = useHydrated();
   const router = useRouter();
-  const completed = useModule0Store((s) => s.completed);
-  const animatedStages = useModule0Store((s) => s.animatedStages);
-  const markAnimated = useModule0Store((s) => s.markAnimated);
+  const completed = useModule0Completed();
+  const animatedStages = useActiveData().animatedStages;
+  const markAnimated = useSaveStore((s) => s.markAnimated);
 
   const stages = useMemo(
     () => new Set(stations.filter((s) => completed.includes(s.id)).map((s) => s.islandStage)),
@@ -76,7 +76,7 @@ export function IslandScreen() {
   return (
     <main className="flex min-h-dvh flex-col bg-gradient-to-b from-sky-top to-sky-bottom">
       <TopBar
-        back={{ href: "/", label: "home" }}
+        back={{ href: "/mapa", label: "worldMap" }}
         title={strings.island.title}
         onListen={() =>
           speak(completed.length === 0 ? strings.island.welcome : strings.island.next)

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { IconEditor } from "@/components/editors/IconEditor";
 import { IconButton } from "@/components/ui/IconButton";
 import { PixelIcon } from "@/components/ui/PixelIcon";
@@ -10,14 +10,12 @@ import { isAvailableCommand } from "@/content/commands";
 import { strings } from "@/content/strings.es-CL";
 import { conceptReminder, findLevel, findWorld, nextLevel } from "@/content/worlds";
 import { countBlocks, evaluateGoals, starsFor } from "@/core/goals";
-import { run, type RunResult, type Step } from "@/core/interpreter";
 import type { Level } from "@/core/level";
 import { createWorld, type WorldState } from "@/core/world";
 import { playSfx } from "@/lib/audio/sfx";
 import { speak, speakAll } from "@/lib/audio/speak";
 import {
   chipsToProgram,
-  findChip,
   firstStep,
   maxChipsFor,
   newChip,
@@ -26,11 +24,12 @@ import {
   type Chip,
 } from "@/lib/game/chips";
 import { useHydrated } from "@/lib/store/useHydrated";
-import { useLevelStore } from "@/lib/store/levelStore";
+import { useProgress, useSaveStore } from "@/lib/store/saveStore";
 import { Celebration } from "./Celebration";
 import { RunControls, SPEED_MS, type Speed } from "./RunControls";
 import { TutorialHand } from "./TutorialHand";
-import { WorldView, type CubiMood } from "./WorldView";
+import { useProgramRunner } from "./useProgramRunner";
+import { WorldView } from "./WorldView";
 
 /** Level intro, plus the Module 0 concept phrase when the concept is introduced. */
 function speakIntro(level: Level) {
@@ -39,8 +38,6 @@ function speakIntro(level: Level) {
   speakAll(reminder ? [level.narration.intro, reminder] : [level.narration.intro]);
 }
 
-type Status = "editing" | "running" | "stepping" | "failed" | "missed" | "won";
-
 /** Game screen: world on the left, Cubi's program and toolbox on the right. */
 export function LevelScreen({ levelId }: { levelId: string }) {
   const level = findLevel(levelId)!;
@@ -48,8 +45,8 @@ export function LevelScreen({ levelId }: { levelId: string }) {
   const next = nextLevel(level.id);
   const router = useRouter();
   useHydrated();
-  const best = useLevelStore((s) => s.best[level.id]);
-  const recordResult = useLevelStore((s) => s.recordResult);
+  const best = useProgress()[level.id];
+  const recordResult = useSaveStore((s) => s.recordResult);
 
   // The page remounts this component per level, so the initial world is created once.
   const [initialWorld] = useState<WorldState>(() => createWorld(level));
@@ -61,144 +58,48 @@ export function LevelScreen({ levelId }: { levelId: string }) {
   const [chips, setChips] = useState<Chip[]>(() =>
     level.starterProgram ? programToSpecs(level.starterProgram).map(newChip) : [],
   );
-  const [view, setView] = useState<WorldState>(initialWorld);
-  const [status, setStatus] = useState<Status>("editing");
-  const [mood, setMood] = useState<CubiMood>("idle");
-  const [activeUid, setActiveUid] = useState<string>();
-  const [iterations, setIterations] = useState<Record<string, string>>({});
   const [speed, setSpeed] = useState<Speed>("normal");
   const [hintLevel, setHintLevel] = useState(0);
   const [earned, setEarned] = useState<1 | 2 | 3>();
-
-  const gen = useRef<Generator<Step, RunResult, void> | null>(null);
-  const timer = useRef<number | undefined>(undefined);
-  const speedRef = useRef(speed);
-  useEffect(() => {
-    speedRef.current = speed;
-  }, [speed]);
 
   const intro = () => speakIntro(level);
 
   useEffect(() => {
     const current = findLevel(levelId);
     if (current) speakIntro(current);
-    const pending = timer;
-    return () => window.clearTimeout(pending.current);
   }, [levelId]);
 
-  const stopTimer = () => window.clearTimeout(timer.current);
-  const repeatTimesOf = (uid: string) => findChip(chips, uid)?.times ?? 0;
+  const runner = useProgramRunner({
+    initialWorld,
+    chips,
+    speed,
+    onFinished: (result) => {
+      const goals = evaluateGoals(level.goals, result.world);
+      if (goals.every((g) => g.met)) {
+        const blocks = countBlocks(chipsToProgram(chips));
+        const stars = starsFor(level, true, blocks) as 1 | 2 | 3;
+        recordResult(level.id, stars, blocks);
+        runner.setMood("happy");
+        playSfx("success");
+        speakAll([
+          level.narration.success,
+          strings.game.stars(stars),
+          ...(stars < 3 ? [strings.game.tryFewer] : []),
+        ]);
+        window.setTimeout(() => setEarned(stars), 900);
+        return;
+      }
+      runner.setMood("bump");
+      playSfx("boing");
+      const missedReach = goals.some((g) => !g.met && g.goal.type === "reach");
+      speak(missedReach ? strings.game.notReached : strings.game.notCollected);
+    },
+  });
+  const { view, status, mood, activeUid, iterations } = runner;
 
   const reset = () => {
-    stopTimer();
-    gen.current = null;
-    setView(initialWorld);
-    setMood("idle");
-    setActiveUid(undefined);
-    setIterations({});
-    setStatus("editing");
+    runner.reset();
     setEarned(undefined);
-  };
-
-  const finish = (result: RunResult) => {
-    gen.current = null;
-    setActiveUid(undefined);
-    setIterations({});
-    if (result.status === "failed") return; // the error step already reacted
-    const goals = evaluateGoals(level.goals, result.world);
-    if (goals.every((g) => g.met)) {
-      const prog = chipsToProgram(chips);
-      const stars = starsFor(level, true, countBlocks(prog)) as 1 | 2 | 3;
-      recordResult(level.id, stars, countBlocks(prog));
-      setMood("happy");
-      setStatus("won");
-      playSfx("success");
-      speakAll([
-        level.narration.success,
-        strings.game.stars(stars),
-        ...(stars < 3 ? [strings.game.tryFewer] : []),
-      ]);
-      window.setTimeout(() => setEarned(stars), 900);
-      return;
-    }
-    setMood("bump");
-    setStatus("missed");
-    playSfx("boing");
-    const missedReach = goals.some((g) => !g.met && g.goal.type === "reach");
-    speak(missedReach ? strings.game.notReached : strings.game.notCollected);
-  };
-
-  /** Advances one step. Returns false when the run is over. */
-  const advance = (): boolean => {
-    if (!gen.current) gen.current = run(chipsToProgram(chips), initialWorld);
-    const next = gen.current.next();
-    if (next.done) {
-      finish(next.value);
-      return false;
-    }
-    const step = next.value;
-    setView(step.world);
-    setActiveUid(step.stmtId);
-    switch (step.event.kind) {
-      case "iteration": {
-        const label = `${step.event.index + 1}/${repeatTimesOf(step.stmtId)}`;
-        setIterations((it) => ({ ...it, [step.stmtId]: label }));
-        break;
-      }
-      case "moved":
-      case "turned":
-        playSfx("tap");
-        break;
-      case "collected":
-        playSfx("pop");
-        break;
-      case "error": {
-        const error = step.event.error;
-        setMood(error === "fellInWater" ? "splash" : error === "stepLimit" ? "dizzy" : "bump");
-        setStatus("failed");
-        playSfx("boing");
-        speak(strings.game.errors[error]);
-        gen.current = null;
-        return false;
-      }
-      default:
-        break;
-    }
-    return true;
-  };
-
-  const loop = () => {
-    if (advance()) timer.current = window.setTimeout(loop, SPEED_MS[speedRef.current]);
-  };
-
-  const start = () => {
-    if (chips.length === 0) {
-      speak(strings.game.emptyProgram);
-      return;
-    }
-    reset();
-    gen.current = run(chipsToProgram(chips), initialWorld);
-    setStatus("running");
-    speak(strings.game.run);
-    timer.current = window.setTimeout(loop, 500);
-  };
-
-  const step = () => {
-    if (chips.length === 0) return;
-    if (status !== "stepping") {
-      reset();
-      gen.current = run(chipsToProgram(chips), initialWorld);
-      setStatus("stepping");
-    }
-    advance();
-  };
-
-  const stop = () => {
-    stopTimer();
-    gen.current = null;
-    setActiveUid(undefined);
-    setIterations({});
-    setStatus("editing");
   };
 
   const edit = (next: Chip[]) => {
@@ -283,9 +184,9 @@ export function LevelScreen({ levelId }: { levelId: string }) {
                 running={running}
                 canRun={chips.length > 0}
                 speed={speed}
-                onRun={start}
-                onStop={stop}
-                onStep={step}
+                onRun={runner.start}
+                onStop={runner.stop}
+                onStep={runner.step}
                 onReset={reset}
                 onSpeed={(s) => {
                   setSpeed(s);

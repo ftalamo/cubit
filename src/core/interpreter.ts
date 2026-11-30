@@ -159,7 +159,8 @@ export function* run(
       case "mine": {
         const target = aheadOf(world.cubi);
         if (tileKindAt(world, target) !== "solid") throw new Halt("nothingToMine", stmt);
-        yield step(stmt, withTile(world, target, "G"), { kind: "mined" });
+        // A mined block leaves bare ground behind.
+        yield step(stmt, withTile(world, target, "D"), { kind: "mined" });
         return;
       }
       case "place": {

@@ -47,3 +47,6 @@ next-env.d.ts
 
 # screenshots the Claude app saves into this folder
 /Claude outputs/
+
+# generated offline service worker (scripts/build-sw.ts)
+/public/sw.js

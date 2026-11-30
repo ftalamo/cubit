@@ -5,11 +5,13 @@ import { useEffect } from "react";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { TopBar } from "@/components/ui/TopBar";
 import { strings } from "@/content/strings.es-CL";
-import { findWorld, nextWorld, previousWorld } from "@/content/worlds";
+import { minigameOf, minigameRecordId } from "@/content/minigames";
+import { findWorld, nextWorld } from "@/content/worlds";
 import { playSfx } from "@/lib/audio/sfx";
 import { speak } from "@/lib/audio/speak";
 import { useHydrated } from "@/lib/store/useHydrated";
-import { useLevelStore } from "@/lib/store/levelStore";
+import { useWorldAccess } from "@/lib/store/useWorldAccess";
+import { useProgress } from "@/lib/store/saveStore";
 import { CubiSprite } from "./CubiSprite";
 import { GroundStrip } from "./GroundStrip";
 
@@ -33,11 +35,14 @@ export function WorldScreen({ worldId }: { worldId: string }) {
   const world = findWorld(worldId)!;
   const router = useRouter();
   const hydrated = useHydrated();
-  const best = useLevelStore((s) => s.best);
+  const best = useProgress();
   const next = world.levels.find((l) => !best[l.id]);
   const after = nextWorld(world.id);
-  const before = previousWorld(world.id);
+  const { unlocked } = useWorldAccess();
+  const afterOpen = hydrated && !!after && unlocked.has(after.id);
   const allDone = hydrated && world.levels.every((l) => best[l.id]);
+  const minigame = minigameOf(world.id);
+  const minigameDone = hydrated && minigame && best[minigameRecordId(minigame.id)];
 
   useEffect(() => {
     const current = findWorld(worldId);
@@ -47,11 +52,7 @@ export function WorldScreen({ worldId }: { worldId: string }) {
   return (
     <main className="relative flex min-h-dvh flex-col overflow-hidden bg-gradient-to-b from-sky-top to-[#bff0c0]">
       <TopBar
-        back={
-          before
-            ? { href: `/mundo/${before.id}`, label: "map" }
-            : { href: "/isla", label: "island" }
-        }
+        back={{ href: "/mapa", label: "worldMap" }}
         title={world.name}
         onListen={() => speak(world.intro)}
       />
@@ -131,22 +132,64 @@ export function WorldScreen({ worldId }: { worldId: string }) {
           </button>
         </div>
       </div>
+      {minigame ? (
+        <button
+          type="button"
+          data-testid={`minigame-${minigame.id}`}
+          data-done={!!minigameDone}
+          aria-label={strings.minigame.open(minigame.name).text}
+          onClick={() => {
+            playSfx("pop");
+            speak(strings.minigame.open(minigame.name));
+            window.setTimeout(() => router.push(`/minijuego/${minigame.id}`), 500);
+          }}
+          className="absolute bottom-20 left-4 flex min-h-16 items-center gap-2 rounded-2xl border-4 border-ink/80 bg-cmd-if px-4 text-xl font-black text-white shadow-[0_6px_0_0_rgba(19,41,61,0.35)]"
+        >
+          <span aria-hidden="true">🎲</span>
+          {minigame.name}
+          {minigameDone ? <PixelIcon name="star" size={24} /> : null}
+        </button>
+      ) : null}
+      <button
+        type="button"
+        data-testid="open-creative"
+        aria-label={strings.creative.open.text}
+        onClick={() => {
+          playSfx("pop");
+          speak(strings.creative.open);
+          window.setTimeout(() => router.push("/creativo"), 500);
+        }}
+        className="absolute bottom-20 left-1/2 flex min-h-16 -translate-x-1/2 items-center gap-2 rounded-2xl border-4 border-ink/80 bg-cmd-place px-4 text-xl font-black text-white shadow-[0_6px_0_0_rgba(19,41,61,0.35)]"
+      >
+        <span aria-hidden="true">🧱</span>
+        {strings.creative.open.text}
+      </button>
       {after ? (
         <button
           type="button"
           data-testid="next-world"
+          data-locked={!afterOpen}
           aria-label={strings.world.nextWorld(after.name).text}
           onClick={() => {
+            if (!afterOpen) {
+              playSfx("boing");
+              speak(strings.map.locked);
+              return;
+            }
             playSfx("magic");
             speak(strings.world.nextWorld(after.name));
             window.setTimeout(() => router.push(`/mundo/${after.id}`), 600);
           }}
           className={`absolute right-4 bottom-20 flex min-h-16 items-center gap-2 rounded-2xl border-4 border-ink/80 px-4 text-xl font-black shadow-[0_6px_0_0_rgba(19,41,61,0.35)] ${
-            allDone ? "animate-pulse bg-glow text-ink ring-8 ring-glow/60" : "bg-paper text-ink"
+            allDone && afterOpen
+              ? "animate-pulse bg-glow text-ink ring-8 ring-glow/60"
+              : afterOpen
+                ? "bg-paper text-ink"
+                : "bg-paper/70 text-ink/60"
           }`}
         >
           {after.name}
-          <PixelIcon name="play" size={28} />
+          <PixelIcon name={afterOpen ? "play" : "lock"} size={28} />
         </button>
       ) : null}
       <GroundStrip className="h-16 shrink-0" />

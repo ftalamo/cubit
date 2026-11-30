@@ -1,4 +1,4 @@
-import { useAudioStore } from "@/lib/store/audioStore";
+import { useSaveStore } from "@/lib/store/saveStore";
 import { isSpeaking } from "./speak";
 
 /** Sound effects synthesized with Web Audio: no audio files, no network. */
@@ -62,7 +62,8 @@ function noise(ac: AudioContext, out: AudioNode, dur: number, band: number) {
 }
 
 export function playSfx(name: SfxName): void {
-  if (useAudioStore.getState().muted) return;
+  const { muted, sfx } = useSaveStore.getState().settings;
+  if (muted || !sfx) return;
   const ac = context();
   if (!ac) return;
   const master = ac.createGain();

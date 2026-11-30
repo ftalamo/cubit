@@ -1,26 +1,14 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { bosque } from "../../src/content/worlds/w2-bosque";
-import { programToSpecs, type ChipSpec } from "../../src/lib/game/chips";
-
-async function setFast(page: Page) {
-  const speed = page.getByTestId("speed");
-  while ((await speed.getAttribute("data-speed")) !== "fast") await speed.tap();
-}
-
-/** Builds a (possibly nested) program by tapping, like a child would. */
-async function build(page: Page, specs: ChipSpec[], prefix = "") {
-  for (const [i, spec] of specs.entries()) {
-    const path = `${prefix}${i}`;
-    await page.getByTestId(`tool-${spec.command}`).tap();
-    if (spec.command !== "repeat") continue;
-    const times = page.getByTestId(`times-${path}`);
-    while ((await times.getAttribute("data-times")) !== String(spec.times)) await times.tap();
-    await build(page, spec.body ?? [], `${path}-`);
-    await page.getByTestId(`close-${path}`).tap();
-  }
-}
+import { programToSpecs } from "../../src/lib/game/chips";
+import { pradera } from "../../src/content/worlds/w1-pradera";
+import { defaultSave, recordResult } from "../../src/lib/save/saveData";
+import { build, seedSave, setFast } from "./helpers";
 
 test("World 1 map leads to El Bosque, whose map lists 10 levels", async ({ page }) => {
+  // The next world opens once every level of this one has a star.
+  const save = pradera.reduce((s, l) => recordResult(s, l.id, 1, 9, "2026-01-01"), defaultSave());
+  await seedSave(page, save);
   await page.goto("/mundo/w1");
   await page.getByTestId("next-world").tap();
   await expect(page).toHaveURL(/\/mundo\/w2$/);

@@ -44,6 +44,20 @@ export const commands = {
     narration: { id: "cmd.collect", text: "Recoger" },
     java: { es: "cubi.recoger();", en: "cubi.collect();" },
   },
+  mine: {
+    id: "mine",
+    icon: "pickaxe",
+    color: "mine",
+    narration: { id: "cmd.mine", text: "Picar" },
+    java: { es: "cubi.picar();", en: "cubi.mine();" },
+  },
+  place: {
+    id: "place",
+    icon: "block-plus",
+    color: "place",
+    narration: { id: "cmd.place", text: "Poner un tablón" },
+    java: { es: "cubi.poner(Bloque.TABLON);", en: "cubi.place(Block.PLANK);" },
+  },
   repeat: {
     id: "repeat",
     icon: "repeat",
