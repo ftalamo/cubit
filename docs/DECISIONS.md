@@ -109,3 +109,32 @@ abre, pero Cubi avisa que conviene terminar antes las otras. El portal, una vez 
 **Decisión:** las animaciones de la isla y de Cubi son CSS (`@keyframes`) y respetan `prefers-reduced-motion`.
 Motion se agregará en la Fase 2B para el mundo en cuadrícula.
 **Motivo:** no sumar una dependencia que todavía no se necesita.
+
+## 2026-11-30 · Fichas: arrastrar **y** tocar
+
+**Decisión:** en el editor de íconos una ficha se puede arrastrar (dnd-kit) o simplemente tocar para agregarla
+al final. Reordenar y borrar (papelera) se hacen arrastrando; hay además un botón 🧹 "borrar todo".
+**Motivo:** arrastrar es lo pedido y enseña a "construir" el programa, pero a los 5 años no siempre sale; tocar
+evita la frustración. La activación del arrastre exige mover 6 px, así un toque nunca se confunde con arrastre.
+
+## 2026-11-30 · Animación del mundo con CSS (sin Motion)
+
+**Decisión:** Cubi se desliza entre casillas con transiciones CSS cuya duración sigue la velocidad elegida;
+las reacciones (choque, mareo, agua, celebración) son `@keyframes`.
+**Motivo:** alcanza para movimientos en cuadrícula y evita una dependencia más. Se reevaluará si los mundos
+siguientes necesitan animaciones más complejas.
+
+## 2026-11-30 · Dirección de Cubi visible
+
+**Decisión:** una flecha amarilla junto a Cubi indica hacia dónde mira y gira con él.
+**Motivo:** Cubi se ve de frente; sin la flecha, "girar a la izquierda/derecha" no se entiende.
+
+## 2026-11-30 · Reglas de la pantalla de juego
+
+**Decisión:**
+- Máximo de fichas por nivel = `stars.two + 4` (mínimo 6).
+- Todos los niveles se pueden abrir; el siguiente sin completar brilla (igual que en el Módulo 0).
+- La pista 3 pone la primera ficha correcta solo si el programa está vacío; si no, resalta la ficha útil.
+- Editar el programa después de ejecutar devuelve el mundo a su estado inicial.
+- Resultados por nivel en un store local (`cubocodigo:levels`) hasta la Fase 3.
+**Motivo:** las opciones más simples que respetan "el niño nunca pierde" y no adelantan la Fase 3.

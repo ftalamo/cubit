@@ -26,6 +26,7 @@ export const strings = {
   nav: {
     home: n("nav.home", "Inicio", "Volver al inicio"),
     island: n("nav.island", "Isla", "Volver a la isla"),
+    map: n("nav.map", "Niveles", "Volver a los niveles"),
     book: n("nav.book", "Libro de Cubi", "El libro de Cubi"),
     mute: n("nav.mute", "Silenciar"),
     unmute: n("nav.unmute", "Activar sonido"),
@@ -43,13 +44,9 @@ export const strings = {
     allDone: n(
       "island.allDone",
       "¡Isla completa!",
-      "¡La isla está completa y el portal está abierto! Muy pronto vamos a cruzarlo juntos.",
+      "¡La isla está completa y el portal está abierto! Tócalo para ir a La Pradera.",
     ),
-    portalSoon: n(
-      "island.portalSoon",
-      "Portal",
-      "¡El portal lleva al Mundo de la Pradera! Muy pronto lo vamos a abrir.",
-    ),
+    portalSoon: n("island.portalSoon", "Portal a La Pradera", "¡Crucemos el portal a La Pradera!"),
     portalLocked: n(
       "island.portalLocked",
       "Gran Terraformación",
@@ -96,6 +93,88 @@ export const strings = {
     number: (value: number) =>
       ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis"][value] ?? String(value),
   },
+  world: {
+    title: (name: string) => name,
+    intro: n(
+      "world.w1.intro",
+      "La Pradera",
+      "¡Bienvenido a La Pradera! Aquí me vas a dar órdenes con fichas. ¿Te acuerdas? Primero esto, después esto otro.",
+    ),
+    level: (order: number, challenge: boolean) =>
+      n(
+        `world.level.${order}`,
+        challenge ? "Desafío" : `Nivel ${order}`,
+        challenge ? "Nivel desafío" : `Nivel ${order}`,
+      ),
+    backToMap: n("world.backToMap", "Niveles", "Volver a los niveles"),
+  },
+  game: {
+    levelTitle: (worldOrder: number, order: number, challenge: boolean) =>
+      challenge ? `Mundo ${worldOrder} · Desafío` : `Mundo ${worldOrder} · Nivel ${order}`,
+    run: n("game.run", "Ejecutar", "¡A ver qué pasa!"),
+    step: n("game.step", "Paso", "Un paso"),
+    reset: n("game.reset", "Reiniciar", "Volvamos al inicio"),
+    stop: n("game.stop", "Detener"),
+    hint: n("game.hint", "Pista"),
+    clear: n("game.clear", "Borrar todo", "Borré todas las fichas."),
+    trash: n("game.trash", "Papelera", "Arrastra aquí una ficha para borrarla."),
+    speedSlow: n("game.speedSlow", "Lento", "Voy a ir lento."),
+    speedNormal: n("game.speedNormal", "Normal", "Velocidad normal."),
+    speedFast: n("game.speedFast", "Rápido", "¡Voy a ir rápido!"),
+    programLabel: "Programa de Cubi",
+    toolboxLabel: "Fichas",
+    emptyProgram: n(
+      "game.emptyProgram",
+      "Arrastra fichas aquí",
+      "Primero pon fichas en mi programa.",
+    ),
+    full: n("game.full", "¡No caben más fichas!"),
+    next: n("game.next", "Siguiente nivel", "¡Vamos al siguiente nivel!"),
+    replay: n("game.replay", "Jugar otra vez", "¡Otra vez!"),
+    stars: (count: number) =>
+      n(
+        `game.stars.${count}`,
+        `${count} estrellas`,
+        count === 1 ? "¡Ganaste una estrella!" : `¡Ganaste ${count} estrellas!`,
+      ),
+    tryFewer: n("game.tryFewer", "¿Puedes hacerlo con menos fichas?"),
+    errors: {
+      bumpedIntoBlock: n(
+        "game.error.bumped",
+        "¡Pum!",
+        "¡Pum! Choqué con algo. Mira bien el camino y probemos de nuevo.",
+      ),
+      fellInWater: n(
+        "game.error.water",
+        "¡Splash!",
+        "¡Splash! Me caí al agua. ¡Ups, probemos de nuevo!",
+      ),
+      outOfBounds: n(
+        "game.error.bounds",
+        "¡Uy!",
+        "¡Uy! Casi me salgo del mapa. Probemos otro camino.",
+      ),
+      nothingToCollect: n(
+        "game.error.nothing",
+        "¡Nada!",
+        "Aquí no hay nada para recoger. Tengo que estar encima de la manzana.",
+      ),
+      nothingToMine: n("game.error.mine", "¡Nada!", "Aquí no hay nada para picar."),
+      cannotPlace: n("game.error.place", "¡No cabe!", "Aquí no puedo poner un bloque."),
+      unknownFunction: n("game.error.function", "¿Eh?", "No conozco esa receta."),
+      stepLimit: n(
+        "game.error.dizzy",
+        "¡Me mareé!",
+        "¡Me mareé dando vueltas! Revisemos el programa.",
+      ),
+    },
+    notReached: n("game.notReached", "¡Casi!", "Terminé, pero no llegué a la bandera. ¿Qué falta?"),
+    notCollected: n(
+      "game.notCollected",
+      "¡Casi!",
+      "Terminé, pero me faltó recoger algo. ¿Qué falta?",
+    ),
+  },
   book: {
     title: n("book.title", "El Libro de Cubi", "Mi libro con todas las ideas que aprendimos."),
     locked: n("book.locked", "Página secreta", "Esta página aparece cuando terminas su estación."),
@@ -129,4 +208,24 @@ export const narratables: readonly Narratable[] = [
   strings.activity.pickReplacement,
   strings.book.title,
   strings.book.locked,
+  strings.world.intro,
+  strings.world.backToMap,
+  strings.game.run,
+  strings.game.step,
+  strings.game.reset,
+  strings.game.stop,
+  strings.game.hint,
+  strings.game.clear,
+  strings.game.trash,
+  strings.game.speedSlow,
+  strings.game.speedNormal,
+  strings.game.speedFast,
+  strings.game.emptyProgram,
+  strings.game.full,
+  strings.game.next,
+  strings.game.replay,
+  strings.game.tryFewer,
+  ...Object.values(strings.game.errors),
+  strings.game.notReached,
+  strings.game.notCollected,
 ];

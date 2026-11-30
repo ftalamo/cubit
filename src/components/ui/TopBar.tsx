@@ -11,7 +11,7 @@ import { PixelIcon } from "./PixelIcon";
 
 export interface TopBarProps {
   /** Where the "house" button goes (home or island). */
-  back: { href: string; label: "home" | "island" };
+  back: { href: string; label: "home" | "island" | "map" };
   title?: string;
   /** Replays the current narration. */
   onListen?: () => void;

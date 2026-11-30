@@ -147,7 +147,11 @@ export function IslandScreen() {
             type="button"
             aria-label={strings.island.portalSoon.text}
             data-testid="portal"
-            onClick={() => speak(strings.island.portalSoon)}
+            onClick={() => {
+              playSfx("magic");
+              speak(strings.island.portalSoon);
+              window.setTimeout(() => router.push("/mundo/w1"), 700);
+            }}
             className="absolute h-36 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full"
             style={{ left: "50%", top: "22%" }}
           />

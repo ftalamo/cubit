@@ -104,6 +104,12 @@
   }
 }
 
+@keyframes confetti {
+  to {
+    transform: translateY(110vh) rotate(540deg);
+  }
+}
+
 @keyframes glow {
   0%,
   100% {

@@ -2,6 +2,26 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Fechas en hora de Chile.
 
+## [0.4.0] — 2026-11-30 · Fase 2B
+
+### Agregado
+- **Mundo 1 "La Pradera"** jugable: `/mundo/w1` (mapa con los 11 niveles en un camino, estrellas ganadas y el
+  siguiente nivel destacado) y `/nivel/[id]` (pantalla de juego).
+- Mundo en cuadrícula con casillas SVG propias (pasto, árbol, agua, piedra…), manzanas, bandera y Cubi que
+  se desliza paso a paso; una flecha amarilla muestra hacia dónde mira.
+- Editor de íconos con dnd-kit: arrastrar fichas desde la caja (o tocarlas para agregarlas), reordenar
+  arrastrando, borrar soltando en la papelera; máximo de fichas por nivel.
+- Controles: Ejecutar/Detener, Paso a paso, Reiniciar, velocidad (🐢 🚶 🐇) y borrar todo (🧹). La ficha en
+  ejecución se ilumina.
+- Errores con reacción de Cubi y voz amable (choque, agua, borde del mapa, nada que recoger, mareo).
+- Pistas en 3 niveles (voz → resaltar la ficha útil → poner el primer paso), mano animada en el nivel 1-1,
+  nivel 1-10 con programa pre-armado con un error, y recordatorio de la frase-concepto del Módulo 0.
+- Celebración con confeti de cubitos y estrellas; botones Otra vez / Niveles / Siguiente nivel.
+- Resultados por nivel guardados en el dispositivo (mejores estrellas y fichas).
+- El portal de la isla (al completar el Módulo 0) lleva a La Pradera.
+- Tests: conversión fichas ⇄ programa y e2e: arrastrar y soltar, papelera, reordenar, error sin bloqueo,
+  pistas, paso a paso, estrellas en el mapa y los 11 niveles resueltos tocando.
+
 ## [0.3.0] — 2026-11-30 · Fase 2A
 
 ### Agregado

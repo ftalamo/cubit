@@ -75,7 +75,11 @@ Aceptación: las 9 partes se completan con touch en 1024×768 sin leer; `module0
 
 ---
 
-## [ ] Fase 2B — Mundo 1 en modo Íconos ⭐ (probar con el niño)
+## [~] Fase 2B — Mundo 1 en modo Íconos ⭐ (probar con el niño)
+
+> 2026-11-30: implementada (mapa del mundo, pantalla de juego, editor de fichas con arrastrar y tocar, ejecutar /
+> paso a paso / velocidad, pistas, tutorial, celebración y estrellas). Un e2e juega los 11 niveles solo con
+> toques. Falta: deploy y **probarla con el niño**; al hacerlo, marcar `[x]`.
 
 **Objetivo:** el niño puede jugar los 11 niveles de La Pradera en tablet.
 
