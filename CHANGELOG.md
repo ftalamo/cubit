@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Fechas en hora de Chile.
 
+## [0.2.0] — 2026-11-30 · Fase 1
+
+### Agregado
+- `src/core/ast.ts`: tipos del programa (AST único para íconos, bloques y Java), `program()` con ids estables
+  y atajos `cmd.*` para escribir soluciones.
+- `src/core/world.ts`: mundo inmutable (cuadrícula con leyenda de tiles, Cubi, ítems, inventario, variables).
+- `src/core/interpreter.ts`: ejecución paso a paso con *generator*, límite de 500 pasos y errores tipados
+  (`bumpedIntoBlock`, `fellInWater`, `outOfBounds`, `nothingToCollect`, `nothingToMine`, `cannotPlace`,
+  `unknownFunction`, `stepLimit`) que nunca se lanzan a la UI.
+- `src/core/goals.ts`: metas (llegar, recoger, construir), conteo de bloques, estrellas y `playLevel`.
+- `src/core/java/generator.ts`: AST → Java en español o inglés, con o sin clase envolvente y mapa de líneas.
+- `src/core/validate.ts` + `npm run validate`: validación de niveles.
+- `src/content/commands.ts` (comandos del Mundo 1 con narración y Java) y `src/content/worlds/w1-pradera.ts`
+  (11 niveles con narraciones y solución de referencia).
+- Tests del núcleo y de contenido; `npm run check` ahora exige cobertura ≥ 90% en `src/core`.
+
 ## [0.1.0] — 2026-11-30 · Fase 0
 
 ### Agregado
@@ -17,4 +33,5 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). F
 - Cabeceras de seguridad: CSP sin orígenes externos, `X-Frame-Options: DENY`, `nosniff`, `no-referrer`,
   `Permissions-Policy` restrictiva.
 - GitHub Actions: `check`, build y e2e en cada PR y push a `main`.
+- Repo `ftalamo/cubit` y deploy en Vercel: https://cubit-iota.vercel.app/ (Node fijado en 22.x).
 - Tests: textos narrables, selección de voz en español y smoke e2e de la portada (incluye "cero requests externos").

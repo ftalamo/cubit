@@ -7,10 +7,9 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` terminada
 
 ---
 
-## [~] Fase 0 — Repositorio, base y primer deploy
+## [x] Fase 0 — Repositorio, base y primer deploy
 
-> Estado 2026-11-30: código, tests y CI listos (`npm run check`, build y e2e en verde). Falta subir al repo
-> `ftalamo/cubit` e importar en Vercel (requiere el login del dueño; ver `06-DEPLOY.md`). Al tener la URL, marcar `[x]`.
+> Terminada 2026-11-30. Repo: `ftalamo/cubit` · Producción: https://cubit-iota.vercel.app/ · CI en GitHub Actions.
 
 **Objetivo:** proyecto Next.js vacío pero con toda la tubería lista y publicado en Vercel.
 
@@ -31,7 +30,10 @@ Aceptación: URL de Vercel muestra la portada; CI verde; `npm run check` pasa.
 
 ---
 
-## [ ] Fase 1 — Núcleo (AST + mundo + intérprete)
+## [x] Fase 1 — Núcleo (AST + mundo + intérprete)
+
+> Terminada 2026-11-30. 121 tests; cobertura de `src/core`: 100% líneas, ~98% ramas. Los 11 niveles se
+> validan con `npm run validate` y un BFS confirma que `stars.three` es el óptimo real de cada nivel.
 
 **Objetivo:** motor del juego en TypeScript puro, totalmente testeado, sin UI.
 
