@@ -7,6 +7,21 @@ const { move, left, right, collect, mine, place, repeat, call } = cmd;
 const open = ["GGGGG", "GGGGG", "GGGGG", "GGGGG", "GGGGG"];
 
 describe("interpreter: basic actions", () => {
+  it("stops successfully as soon as stopWhen is satisfied", () => {
+    // Extra moves after the goal would bump into the stone: with stopWhen they never run.
+    const tiles = ["GGS"];
+    const prog = program([move(), move(), move(), move()]);
+    const atGoal = (w: { cubi: { x: number } }) => w.cubi.x === 1;
+    const plain = execute(prog, world(tiles));
+    expect(plain.result.status).toBe("failed");
+    const early = execute(prog, world(tiles), { stopWhen: atGoal });
+    expect(early.result).toMatchObject({ status: "completed", stoppedEarly: true, steps: 1 });
+    expect(early.steps).toHaveLength(1);
+    expect(execute(program([]), world(tiles), { stopWhen: atGoal }).result.stoppedEarly).toBe(
+      undefined,
+    );
+  });
+
   it("moves, turns and reports one step per action", () => {
     const { result, steps } = execute(program([move(), right(), move()]), world(open));
     expect(result.status).toBe("completed");

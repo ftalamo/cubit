@@ -59,7 +59,7 @@ describe("goals", () => {
     expect(starsFor(level, true, 9)).toBe(1);
   });
 
-  it("plays a level: success only when the run completes and every goal is met", () => {
+  it("plays a level: success as soon as every goal is met, failure if a crash comes first", () => {
     const solved = playLevel(baseLevel, baseLevel.solution);
     expect(solved).toMatchObject({ success: true, blocks: 4, stars: 3 });
 
@@ -68,8 +68,16 @@ describe("goals", () => {
     expect(missedApple.stars).toBe(0);
     expect(missedApple.goals.map((g) => g.met)).toEqual([false, true]);
 
-    const crashed = playLevel(baseLevel, program([move(), move(), collect(), move(), move()]));
+    const crashed = playLevel(baseLevel, program([move(), move(), move(), move()]));
     expect(crashed.success).toBe(false);
     expect(crashed.result.error).toBe("outOfBounds");
+
+    // Extra blocks after the goal never run: the child wins (with fewer stars).
+    const extra = playLevel(
+      baseLevel,
+      program([move(), move(), collect(), move(), move(), move()]),
+    );
+    expect(extra).toMatchObject({ success: true, blocks: 6, stars: 1 });
+    expect(extra.result.stoppedEarly).toBe(true);
   });
 });

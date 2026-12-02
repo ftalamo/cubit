@@ -52,7 +52,10 @@ export interface LevelOutcome {
 
 /** Runs a program on a level and grades it. */
 export function playLevel(level: Level, prog: Program, options?: RunOptions): LevelOutcome {
-  const { result } = execute(prog, createWorld(level), options);
+  const { result } = execute(prog, createWorld(level), {
+    ...options,
+    stopWhen: (world) => level.goals.every((goal) => isGoalMet(goal, world)),
+  });
   const goals = evaluateGoals(level.goals, result.world);
   const success = result.status === "completed" && goals.every((g) => g.met);
   const blocks = countBlocks(prog);

@@ -9,7 +9,7 @@ import { TopBar } from "@/components/ui/TopBar";
 import { isAvailableCommand } from "@/content/commands";
 import { strings } from "@/content/strings.es-CL";
 import { conceptReminder, findLevel, findWorld, nextLevel } from "@/content/worlds";
-import { countBlocks, evaluateGoals, starsFor } from "@/core/goals";
+import { countBlocks, evaluateGoals, isGoalMet, starsFor } from "@/core/goals";
 import type { Level } from "@/core/level";
 import { createWorld, type WorldState } from "@/core/world";
 import { playSfx } from "@/lib/audio/sfx";
@@ -73,6 +73,7 @@ export function LevelScreen({ levelId }: { levelId: string }) {
     initialWorld,
     chips,
     speed,
+    stopWhen: (world) => level.goals.every((goal) => isGoalMet(goal, world)),
     onFinished: (result) => {
       const goals = evaluateGoals(level.goals, result.world);
       if (goals.every((g) => g.met)) {

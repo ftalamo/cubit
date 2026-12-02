@@ -39,3 +39,23 @@ for (const level of mina) {
     await expect(page.getByTestId("celebration")).toHaveAttribute("data-stars", "3");
   });
 }
+
+test("reaching the flag wins even with extra blocks after it (they only cost stars)", async ({
+  page,
+}) => {
+  await page.goto("/nivel/w3-l3");
+  await setFast(page);
+  await build(page, [
+    { command: "move" },
+    { command: "place" },
+    { command: "move" },
+    { command: "move" },
+    { command: "move" },
+    { command: "move" },
+    { command: "move" },
+  ]);
+  await page.getByTestId("run").tap();
+  await expect(page.getByTestId("next-level")).toBeVisible({ timeout: 15_000 });
+  await page.getByTestId("next-level").filter({ visible: true }).tap();
+  await expect(page).toHaveURL(/\/nivel\/w3-l4$/);
+});

@@ -2,8 +2,12 @@ import { expect, type Page } from "@playwright/test";
 import type { Activity } from "../../src/core/activities/types";
 import type { ChipSpec } from "../../src/lib/game/chips";
 
+/** Next.js keeps the previous route mounted but hidden: only look at what's on screen. */
+export const vis = (page: Page, testId: string) =>
+  page.getByTestId(testId).filter({ visible: true });
+
 export async function setFast(page: Page) {
-  const speed = page.getByTestId("speed");
+  const speed = vis(page, "speed");
   while ((await speed.getAttribute("data-speed")) !== "fast") await speed.tap();
 }
 
@@ -11,12 +15,12 @@ export async function setFast(page: Page) {
 export async function build(page: Page, specs: ChipSpec[], prefix = "") {
   for (const [i, spec] of specs.entries()) {
     const path = `${prefix}${i}`;
-    await page.getByTestId(`tool-${spec.command}`).tap();
+    await vis(page, `tool-${spec.command}`).tap();
     if (spec.command !== "repeat") continue;
-    const times = page.getByTestId(`times-${path}`);
+    const times = vis(page, `times-${path}`);
     while ((await times.getAttribute("data-times")) !== String(spec.times)) await times.tap();
     await build(page, spec.body ?? [], `${path}-`);
-    await page.getByTestId(`close-${path}`).tap();
+    await vis(page, `close-${path}`).tap();
   }
 }
 

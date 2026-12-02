@@ -50,3 +50,6 @@ next-env.d.ts
 
 # generated offline service worker (scripts/build-sw.ts)
 /public/sw.js
+
+# TTS engine and voice downloaded by scripts/generate-audio.ts
+/.cache/

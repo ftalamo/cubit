@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { CubiSprite } from "@/components/game/CubiSprite";
 import { strings } from "@/content/strings.es-CL";
-import { speak } from "@/lib/audio/speak";
+import { DEVICE_VOICE, speak } from "@/lib/audio/speak";
 import {
   AVAILABLE_MODES,
   AVATARS,
@@ -105,7 +105,7 @@ export function SettingsView() {
         ) : null}
       </Card>
 
-      <Card title={t.voice}>
+      <Card title={t.voice} hint={t.voiceHint}>
         {voices.length === 0 ? <p className="mb-3 text-sm text-ink/60">{t.voiceNone}</p> : null}
         <div className="flex flex-wrap items-center gap-3">
           <select
@@ -115,6 +115,7 @@ export function SettingsView() {
             className="rounded-lg border border-ink/20 bg-white px-3 py-2"
           >
             <option value="">{t.voiceAuto}</option>
+            <option value={DEVICE_VOICE}>{t.voiceDevice}</option>
             {voices.map((v) => (
               <option key={v.voiceURI} value={v.voiceURI}>
                 {v.name} ({v.lang})

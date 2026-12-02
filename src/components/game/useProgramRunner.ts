@@ -22,11 +22,14 @@ export function useProgramRunner({
   chips,
   speed,
   onFinished,
+  stopWhen,
 }: {
   initialWorld: WorldState;
   chips: Chip[];
   speed: Speed;
   onFinished: (result: RunResult) => void;
+  /** Ends the run successfully as soon as this is true (e.g. every level goal met). */
+  stopWhen?: (world: WorldState) => boolean;
 }) {
   const [view, setView] = useState<WorldState>(initialWorld);
   const [status, setStatus] = useState<RunStatus>("editing");
@@ -61,7 +64,7 @@ export function useProgramRunner({
 
   /** Advances one step. Returns false when the run is over. */
   const advance = (): boolean => {
-    if (!gen.current) gen.current = run(chipsToProgram(chips), initialWorld);
+    if (!gen.current) gen.current = run(chipsToProgram(chips), initialWorld, { stopWhen });
     const next = gen.current.next();
     if (next.done) {
       clearRun();
@@ -112,7 +115,7 @@ export function useProgramRunner({
       return;
     }
     reset();
-    gen.current = run(chipsToProgram(chips), initialWorld);
+    gen.current = run(chipsToProgram(chips), initialWorld, { stopWhen });
     setStatus("running");
     speak(strings.game.run);
     timer.current = window.setTimeout(loop, 500);
@@ -122,7 +125,7 @@ export function useProgramRunner({
     if (chips.length === 0) return;
     if (status !== "stepping") {
       reset();
-      gen.current = run(chipsToProgram(chips), initialWorld);
+      gen.current = run(chipsToProgram(chips), initialWorld, { stopWhen });
       setStatus("stepping");
     }
     advance();

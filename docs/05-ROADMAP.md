@@ -106,8 +106,8 @@ Aceptación: se juegan los 11 niveles con touch en 1024×768 sin leer; deploy en
 > progreso anterior; mapa de mundos `/mapa` con desbloqueo secuencial; puerta de padres (mantener 2 s +
 > multiplicación) y área de padres (`/padres`, `/padres/ajustes`, `/padres/guia`); límite de sesión con
 > pantalla "Cubi necesita recargar batería"; PWA instalable que funciona sin conexión (service worker propio,
-> ver DECISIONS) y aviso "gira la tablet". Pendiente: script opcional de narración MP3 (se pasa a la Fase 5)
-> y probar en la tablet real el modo avión y la instalación; luego `[x]`.
+> ver DECISIONS) y aviso "gira la tablet". 2026-12-01: voz grabada de Cubi con `npm run audio` (Piper local,
+> MP3 en `public/audio`). Pendiente: probar en la tablet real el modo avión, la instalación y la voz; luego `[x]`.
 
 Tareas:
 - Stores Zustand con persistencia versionada (`SaveData`), perfiles (hasta 3) con avatar.

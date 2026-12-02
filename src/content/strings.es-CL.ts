@@ -297,7 +297,10 @@ export const strings = {
       sessionOff: "Sin límite",
       minutes: (m: number) => `${m} min`,
       voice: "Voz de Cubi",
-      voiceAuto: "Automática (español)",
+      voiceAuto: "Cubi (voz grabada)",
+      voiceDevice: "Voz del dispositivo (automática)",
+      voiceHint:
+        "La voz grabada de Cubi funciona sin internet. Las frases que no estén grabadas (como el nombre de tu hijo) usan la voz del dispositivo.",
       voiceNone: "Este navegador no tiene voces en español instaladas.",
       rate: "Velocidad de la voz",
       test: "Probar voz",

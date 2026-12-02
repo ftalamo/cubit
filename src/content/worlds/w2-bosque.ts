@@ -238,10 +238,10 @@ export const bosque: Level[] = [
     cubi: { x: 0, y: 2, dir: "E" },
     goals: [{ type: "reach", x: 4, y: 2 }],
     toolbox: ["move", "repeat"],
-    starterProgram: program([repeat(5, [move()])]),
+    starterProgram: program([repeat(3, [move()])]),
     stars: { two: 3, three: 2 },
     narration: {
-      intro: "¡Ups! Este programa repite demasiadas veces. Ejecútalo y mira qué pasa.",
+      intro: "¡Ups! Con este programa no llego a la bandera. Ejecútalo y mira qué pasa.",
       hint1: "Cuenta cuántos pasos hay hasta la bandera.",
       hint2: "El número de repetir está mal. Tócalo para cambiarlo.",
       hint3: "Toca el número de repetir hasta que diga cuatro.",

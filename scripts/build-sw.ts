@@ -4,7 +4,7 @@
  * See docs/DECISIONS.md (why not Serwist).
  */
 import { execSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { appRoutes } from "@/content/routes";
 
@@ -32,10 +32,19 @@ const staticFiles = [
 ];
 
 const root = process.cwd();
+
+// Cubi's recorded voice (npm run audio), so narration also works offline.
+const audioManifest = join(root, "public/audio/manifest.json");
+if (existsSync(audioManifest)) {
+  const keys: unknown = JSON.parse(readFileSync(audioManifest, "utf8"));
+  staticFiles.push("/audio/manifest.json");
+  if (Array.isArray(keys)) for (const key of keys) staticFiles.push(`/audio/${String(key)}.mp3`);
+}
+
 const template = readFileSync(join(root, "scripts/sw-template.js"), "utf8");
 const out = template
   .replace('"__VERSION__"', JSON.stringify(version()))
   .replace("__ROUTES__", JSON.stringify(appRoutes()))
   .replace("__STATIC__", JSON.stringify(staticFiles));
 writeFileSync(join(root, "public/sw.js"), out);
-console.log(`sw.js: ${appRoutes().length} pages precached`);
+console.log(`sw.js: ${appRoutes().length} pages and ${staticFiles.length} files precached`);

@@ -221,6 +221,25 @@ externas y se prueba en e2e (modo sin conexión).
 
 ## 2026-11-30 · Narración MP3 pregenerada pasa a la Fase 5
 
-**Decisión:** el script opcional de MP3 queda para la Fase 5 (pulido de audio).
-**Motivo:** requiere elegir un motor de voz local en Windows y no bloquea jugar sin conexión (`speechSynthesis`
-funciona offline con voces instaladas).
+> Reemplazada el 2026-12-01 (ver "Voz grabada de Cubi"): el dueño pidió voces menos robóticas.
+
+## 2026-12-01 · Llegar a la meta gana, aunque sobren fichas
+
+**Decisión:** el programa se detiene con éxito en cuanto se cumplen todas las metas del nivel
+(`RunOptions.stopWhen`); las fichas que sobran no se ejecutan y solo restan estrellas. El nivel 2-9
+("arregla el número") ahora empieza con *repetir ×3* (le falta un paso) en vez de ×5 (sobraban).
+**Motivo:** en la prueba con el niño, en el nivel 3-3 Cubi llegaba a la bandera pero una ficha "avanzar" de
+más chocaba con la piedra y el nivel no se daba por ganado. A los 5–6 años llegar a la meta tiene que contar.
+
+## 2026-12-01 · Voz grabada de Cubi (Piper, local)
+
+**Decisión:** `npm run audio` (se corre en el computador de desarrollo, no en el juego) graba todas las frases
+(`src/content/narration.ts`) con **Piper**, un motor de voz neuronal de código abierto que corre local, y una
+voz en español (por defecto `es_MX-claude-high`, configurable con `PIPER_VOICE`). Sube el tono ~18 % para que
+Cubi suene más infantil y amigable, y guarda MP3 pequeños en `public/audio/<clave>.mp3` + `manifest.json`
+(clave = hash FNV-1a del texto). El juego reproduce el MP3 si existe y si no usa `speechSynthesis` (con tono
+más alto). El service worker los guarda para jugar sin conexión. En el área de padres se puede volver a la
+voz del dispositivo.
+**Motivo:** las voces del sistema suenan robóticas; un servicio de voz en línea rompería la regla de cero
+llamadas externas. Generar una vez y servir archivos propios mantiene la privacidad y funciona offline.
+El script descarga Piper (GitHub, rhasspy/piper) y la voz (Hugging Face) solo en el computador de desarrollo.

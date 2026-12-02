@@ -51,11 +51,19 @@ export interface RunResult {
   failedStmtId?: string;
   world: WorldState;
   steps: number;
+  /** True when the run ended early because `stopWhen` was satisfied. */
+  stoppedEarly?: boolean;
 }
 
 export interface RunOptions {
   /** Maximum observable steps before stopping with `stepLimit` (default 500). */
   maxSteps?: number;
+  /**
+   * Checked after every step: when it returns true the run ends successfully right there.
+   * Levels use it so reaching the goal wins even if extra blocks follow (kind to 5-year-olds:
+   * extra blocks only cost stars).
+   */
+  stopWhen?: (world: WorldState) => boolean;
 }
 
 export const DEFAULT_MAX_STEPS = 500;
@@ -226,7 +234,13 @@ export function* run(
   }
 
   try {
-    yield* exec(prog.main);
+    const body = exec(prog.main);
+    for (let next = body.next(); !next.done; next = body.next()) {
+      yield next.value;
+      if (options.stopWhen?.(world)) {
+        return { status: "completed", world, steps: count, stoppedEarly: true };
+      }
+    }
     return { status: "completed", world, steps: count };
   } catch (halt) {
     if (!(halt instanceof Halt)) throw halt;

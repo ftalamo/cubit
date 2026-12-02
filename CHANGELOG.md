@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Fechas en hora de Chile.
 
+## [0.8.0] — 2026-12-01 · Voz de Cubi y metas más amables
+
+### Agregado
+- **Voz grabada de Cubi**: `npm run audio` graba todas las frases del juego con una voz neuronal en español
+  (Piper, corre en tu computador), con tono un poco más alto y amigable. Funciona sin internet. Lo que no esté
+  grabado (por ejemplo el nombre del niño) usa la voz del dispositivo, ahora con tono más alto.
+- Área de padres → Ajustes → Voz: "Cubi (voz grabada)" o "Voz del dispositivo".
+
+### Corregido
+- **Llegar a la bandera ya cuenta como ganar** aunque sobren fichas después (antes, en el nivel 3-3 una ficha
+  de más chocaba con la piedra y el nivel no se ganaba). Las fichas que sobran solo restan estrellas.
+- Nivel 2-9: el error a arreglar ahora es que el repetir se queda corto (con la regla nueva, sobrar ya no falla).
+
 ## [0.7.0] — 2026-11-30 · Fase 3: perfiles, mapa, padres y sin conexión
 
 ### Agregado

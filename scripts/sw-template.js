@@ -105,7 +105,11 @@ self.addEventListener("fetch", (event) => {
   // React Server Component payloads: online only. When they fail offline, Next.js
   // falls back to a full page load, which is served from the cache above.
   if (request.headers.get("RSC")) return;
-  if (url.pathname.startsWith("/_next/static/") || STATIC_FILES.includes(url.pathname)) {
+  if (
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/audio/") ||
+    STATIC_FILES.includes(url.pathname)
+  ) {
     event.respondWith(cacheFirst(request));
   }
 });
